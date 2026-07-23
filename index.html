@@ -25,6 +25,8 @@
             --accent-dim: rgba(232, 184, 75, 0.14);
             --accent-2: #C1553B;
             --accent-2-dim: rgba(193, 85, 59, 0.16);
+            --ou-over: #6FBF7F;
+            --ou-under: #E0923C;
             --radius: 10px;
             --font-display: 'Oswald', sans-serif;
             --font-body: 'Inter', sans-serif;
@@ -514,7 +516,7 @@
 
         .ou-row {
             display: grid;
-            grid-template-columns: 52px 1fr 46px;
+            grid-template-columns: 52px 1fr 100px;
             gap: 10px;
             align-items: center;
         }
@@ -527,7 +529,7 @@
 
         .ou-track {
             height: 18px;
-            background: var(--accent-2-dim);
+            background: var(--bg-input);
             border-radius: 4px;
             overflow: hidden;
             display: flex;
@@ -535,14 +537,33 @@
 
         .ou-fill-over {
             height: 100%;
-            background: var(--accent);
+            background: var(--ou-over);
+        }
+
+        .ou-fill-under {
+            height: 100%;
+            background: var(--ou-under);
         }
 
         .ou-pct {
             font-family: var(--font-mono);
             font-size: 12px;
-            color: var(--text-muted);
             text-align: right;
+            white-space: nowrap;
+        }
+
+        .ou-pct .over {
+            color: var(--ou-over);
+            font-weight: 500;
+        }
+
+        .ou-pct .under {
+            color: var(--ou-under);
+            font-weight: 500;
+        }
+
+        .ou-pct .sep {
+            color: var(--text-faint);
         }
 
         .ou-leyenda {
@@ -706,7 +727,7 @@
 
             <div class="panel">
                 <p class="panel-title">Over / Under</p>
-                <div class="ou-leyenda"><span>Línea</span><span>Under · Over</span></div>
+                <div class="ou-leyenda"><span>Línea</span><span>Over · Under</span></div>
                 <div class="ou-tabla" id="ou-tabla"></div>
             </div>
 
@@ -956,9 +977,10 @@
       <div class="ou-row">
         <div class="ou-linea">${linea}</div>
         <div class="ou-track">
-          <div class="ou-fill-over" style="width:${(pOver * 100).toFixed(0)}%"></div>
+          <div class="ou-fill-over" style="width:${(pOver * 100).toFixed(1)}%"></div>
+          <div class="ou-fill-under" style="width:${(pUnder * 100).toFixed(1)}%"></div>
         </div>
-        <div class="ou-pct">${pct(pOver)}</div>
+        <div class="ou-pct"><span class="over">${pct(pOver)}</span><span class="sep"> · </span><span class="under">${pct(pUnder)}</span></div>
       </div>
     `;
             }).join('');
