@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictor Liga MX — xG/xGA ponderado</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0F1A14;
+            --bg-panel: #16241C;
+            --bg-panel-2: #1C2E22;
+            --bg-input: #12201A;
+            --line: rgba(240, 237, 228, 0.10);
+            --line-strong: rgba(240, 237, 228, 0.18);
+            --text: #F0EDE4;
+            --text-muted: #93A79A;
+            --text-faint: #5D6E64;
+            --accent: #E8B84B;
+            --accent-dim: rgba(232, 184, 75, 0.14);
+            --accent-2: #C1553B;
+            --accent-2-dim: rgba(193, 85, 59, 0.16);
+            --radius: 10px;
+            --font-display: 'Oswald', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse 1200px 700px at 50% -10%, #17281E 0%, var(--bg) 55%);
+            color: var(--text);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.001ms !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        a {
+            color: inherit;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: #14200;
+            color: #14200E;
+        }
+
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 48px 20px 80px;
+        }
+
+        /* ---------- Header ---------- */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin: 0 0 14px;
+        }
+
+        .eyebrow::before,
+        .eyebrow::after {
+            content: "◆";
+            font-size: 6px;
+            vertical-align: middle;
+            margin: 0 10px;
+            opacity: 0.6;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: clamp(32px, 7vw, 46px);
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+            margin: 0 0 10px;
+            line-height: 1.05;
+        }
+
+        header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* ---------- Selector de partido ---------- */
+        .matchup {
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 22px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 14px;
+            align-items: end;
+        }
+
+        @media (max-width: 560px) {
+            .matchup {
+                grid-template-columns: 1fr;
+            }
+
+            .vs-divider {
+                order: 2;
+                margin: -4px 0;
+            }
+
+            .field-visita {
+                order: 3;
+            }
+        }
+
+        .field label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            appearance: none;
+            -webkit-appearance: none;
+            background: var(--bg-input) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="%2393A79A" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>') no-repeat right 14px center;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 15px;
+            padding: 13px 38px 13px 14px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        select:hover {
+            border-color: var(--text-faint);
+        }
+
+        select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-color: var(--accent);
+        }
+
+        .vs-divider {
+            font-family: var(--font-display);
+            font-size: 13px;
+            letter-spacing: 0.1em;
+            color: var(--text-faint);
+            text-align: center;
+            padding-bottom: 14px;
+        }
+
+        .swap-row {
+            display: flex;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .swap-btn {
+            background: none;
+            border: 1px solid var(--line-strong);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            border-radius: 6px;
+            padding: 8px 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .swap-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .swap-btn svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        /* ---------- Aviso sin historial ---------- */
+        .aviso {
+            margin-top: 16px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--accent-2);
+            background: var(--accent-2-dim);
+            border: 1px solid rgba(193, 85, 59, 0.3);
+            border-radius: 8px;
+            padding: 10px 14px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .aviso.visible {
+            display: block;
+        }
+
+        /* ---------- Resultados ---------- */
+        #resultados {
+            margin-top: 28px;
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #resultados.visible {
+            display: flex;
+            animation: subir 0.4s ease both;
+        }
+
+        @keyframes subir {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 22px;
+        }
+
+        .panel-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin: 0 0 16px;
+        }
+
+        /* xG comparativo */
+        .xg-row {
+            display: grid;
+            grid-template-columns: 96px 1fr 52px;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .xg-row+.xg-row {
+            margin-top: 10px;
+        }
+
+        .xg-nombre {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .xg-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .barra-track {
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .barra-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .barra-fill.ataque {
+            background: var(--accent);
+        }
+
+        .barra-fill.defensa {
+            background: var(--accent-2);
+        }
+
+        .xg-valor {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            text-align: right;
+            color: var(--text-muted);
+        }
+
+        .xg-leyenda {
+            display: flex;
+            gap: 18px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-faint);
+        }
+
+        .xg-leyenda span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot.ataque {
+            background: var(--accent);
+        }
+
+        .dot.defensa {
+            background: var(--accent-2);
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            background: var(--bg-input);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius);
+            padding: 26px 20px;
+        }
+
+        .scoreboard-teams {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .scoreboard-nombre {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .scoreboard-nombre.local {
+            text-align: right;
+        }
+
+        .scoreboard-nums {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: clamp(34px, 9vw, 48px);
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .scoreboard-guion {
+            color: var(--text-faint);
+            font-size: 0.6em;
+        }
+
+        .scoreboard-combinado {
+            text-align: center;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--line-strong);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-faint);
+            letter-spacing: 0.05em;
+        }
+
+        .scoreboard-combinado b {
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        /* 1X2 */
+        .prob-1x2 {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .prob-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .prob-label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .prob-pct {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 600;
+            min-width: 52px;
+            text-align: right;
+        }
+
+        .prob-track {
+            grid-column: 1 / -1;
+            height: 10px;
+            background: var(--bg-input);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .prob-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.6s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        /* BTTS */
+        .btts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btts-box {
+            background: var(--bg-input);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .btts-box .valor {
+            font-family: var(--font-mono);
+            font-size: 26px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btts-box.si .valor {
+            color: var(--accent);
+        }
+
+        .btts-box.no .valor {
+            color: var(--text-muted);
+        }
+
+        .btts-box .etiqueta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-top: 4px;
+        }
+
+        /* Over/Under */
+        .ou-tabla {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ou-row {
+            display: grid;
+            grid-template-columns: 52px 1fr 46px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .ou-linea {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .ou-track {
+            height: 18px;
+            background: var(--accent-2-dim);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .ou-fill-over {
+            height: 100%;
+            background: var(--accent);
+        }
+
+        .ou-pct {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        .ou-leyenda {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-faint);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Top marcadores */
+        .marcadores {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .marcadores {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .marcador-card {
+            background: var(--bg-input);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            padding: 16px 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .marcador-card::before {
+            content: attr(data-rank);
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-faint);
+        }
+
+        .marcador-score {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 28px;
+            letter-spacing: 0.02em;
+            margin-top: 8px;
+        }
+
+        .marcador-pct {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--accent);
+            margin-top: 6px;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-faint);
+            line-height: 1.7;
+        }
+
+        footer code {
+            background: var(--bg-panel-2);
+            padding: 1px 5px;
+            border-radius: 3px;
+            color: var(--text-muted);
+        }
+
+        .placeholder {
+            text-align: center;
+            color: var(--text-faint);
+            font-size: 13px;
+            padding: 20px 0 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrap">
+        <header>
+            <p class="eyebrow">Liga MX · Apertura 2026/2027</p>
+            <h1>Predictor de Partidos</h1>
+            <p>Regresión a la media ponderada — 70% Clausura anterior + 30% jornadas jugadas del torneo actual, sobre un
+                modelo de Poisson.</p>
+        </header>
+
+        <div class="matchup">
+            <div class="field">
+                <label for="select-local">Equipo local</label>
+                <select id="select-local"></select>
+            </div>
+            <div class="vs-divider">VS</div>
+            <div class="field field-visita">
+                <label for="select-visita">Equipo visitante</label>
+                <select id="select-visita"></select>
+            </div>
+        </div>
+
+        <div class="swap-row">
+            <button class="swap-btn" id="btn-swap" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M7 16V4M7 4L3 8M7 4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                Invertir localía
+            </button>
+        </div>
+
+        <p class="aviso" id="aviso-historial"></p>
+
+        <div id="resultados">
+
+            <div class="panel">
+                <p class="panel-title">xG / xGA ponderado (por partido)</p>
+                <div id="xg-comparativo"></div>
+                <div class="xg-leyenda">
+                    <span><i class="dot ataque"></i> Ataque (xG)</span>
+                    <span><i class="dot defensa"></i> Concede (xGA)</span>
+                </div>
+            </div>
+
+            <div class="scoreboard">
+                <div class="scoreboard-teams">
+                    <div class="scoreboard-nombre local" id="sb-local"></div>
+                    <div class="scoreboard-nums">
+                        <span id="sb-goles-local"></span>
+                        <span class="scoreboard-guion">–</span>
+                        <span id="sb-goles-visita"></span>
+                    </div>
+                    <div class="scoreboard-nombre" id="sb-visita"></div>
+                </div>
+                <div class="scoreboard-combinado">GOLES ESPERADOS COMBINADOS &nbsp; <b id="sb-combinado"></b></div>
+            </div>
+
+            <div class="panel">
+                <p class="panel-title">Resultado (1X2)</p>
+                <div class="prob-1x2" id="prob-1x2"></div>
+            </div>
+
+            <div class="panel">
+                <p class="panel-title">Ambos anotan</p>
+                <div class="btts-row">
+                    <div class="btts-box si">
+                        <div class="valor" id="btts-si"></div>
+                        <div class="etiqueta">Sí</div>
+                    </div>
+                    <div class="btts-box no">
+                        <div class="valor" id="btts-no"></div>
+                        <div class="etiqueta">No</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <p class="panel-title">Over / Under</p>
+                <div class="ou-leyenda"><span>Línea</span><span>Under · Over</span></div>
+                <div class="ou-tabla" id="ou-tabla"></div>
+            </div>
+
+            <div class="panel">
+                <p class="panel-title">Top 3 marcadores más probables</p>
+                <div class="marcadores" id="marcadores"></div>
+            </div>
+
+        </div>
+
+        <p class="placeholder" id="placeholder">Elegí los dos equipos para ver el análisis.</p>
+
+        <footer>
+            Datos de xG/xGA cargados a mano desde FotMob · Clausura 2025/2026 completo (÷17 partidos) + Apertura
+            2026/2027.<br>
+            Para actualizar tras cada jornada, editá <code>XG_APERTURA_ACTUAL</code>, <code>XGA_APERTURA_ACTUAL</code> y
+            <code>PARTIDOS_JUGADOS_ACTUAL</code> en el código.
+        </footer>
+    </div>
+
+    <script>
+        // ======================================================================
+        // 1) DATOS (cargados a mano desde las capturas de FotMob)
+        //    Actualizar estos 4 objetos + PARTIDOS_JUGADOS_ACTUAL cuando se
+        //    juegue una nueva jornada del Apertura.
+        // ======================================================================
+
+        const PARTIDOS_JUGADOS_CLAUSURA = 17;
+        const PARTIDOS_JUGADOS_ACTUAL = 1;
+        const PESO_HISTORICO = 0.7;
+        const PESO_ACTUAL = 0.3;
+        const VENTAJA_LOCAL = 1.10;
+        const FACTOR_VISITA = 0.92;
+        const LINEAS_OU = [1.5, 2.5, 3.5, 4.5];
+
+        const XG_CLAUSURA_TOTAL = {
+            "Chivas": 40.0, "Cruz Azul": 35.1, "Toluca": 32.5, "Pumas": 30.3, "CF America": 26.8,
+            "FC Juarez": 26.4, "Queretaro FC": 25.7, "Tigres": 25.0, "Pachuca": 24.1, "Monterrey": 23.9,
+            "Santos Laguna": 22.2, "Leon": 20.1, "Atlas": 20.1, "Atletico de San Luis": 20.0,
+            "Mazatlan FC": 19.4, "Puebla": 17.9, "Tijuana": 17.3, "Necaxa": 16.5,
+        };
+        const XGA_CLAUSURA_TOTAL = {
+            "Tigres": 17.5, "CF America": 18.8, "Chivas": 20.6, "Toluca": 21.2, "Monterrey": 22.6,
+            "Pachuca": 22.9, "Cruz Azul": 23.6, "Atletico de San Luis": 23.6, "Atlas": 23.9,
+            "Necaxa": 24.0, "FC Juarez": 24.1, "Queretaro FC": 24.2, "Leon": 24.6, "Tijuana": 27.9,
+            "Santos Laguna": 28.6, "Puebla": 29.6, "Mazatlan FC": 29.8, "Pumas": 35.7,
+        };
+        const XG_APERTURA_ACTUAL = {
+            "Cruz Azul": 4.5, "Toluca": 3.0, "Necaxa": 2.3, "Puebla": 2.1, "Tijuana": 2.0,
+            "Santos Laguna": 2.0, "Atlas": 1.8, "Monterrey": 1.8, "CF America": 1.6, "Leon": 1.4,
+            "Atletico de San Luis": 1.3, "Pachuca": 1.1, "Chivas": 1.1, "Queretaro FC": 1.0,
+            "Pumas": 0.9, "FC Juarez": 0.9, "Atlante": 0.7, "Tigres": 0.6,
+        };
+        const XGA_APERTURA_ACTUAL = {
+            "Pachuca": 0.3, "Tijuana": 0.6, "Necaxa": 0.7, "CF America": 1.0, "FC Juarez": 1.2,
+            "Atlas": 1.4, "Queretaro FC": 1.6, "Toluca": 1.8, "Chivas": 1.8, "Santos Laguna": 1.8,
+            "Leon": 1.8, "Monterrey": 2.0, "Tigres": 2.0, "Puebla": 2.2, "Cruz Azul": 2.2,
+            "Atlante": 2.3, "Pumas": 2.3, "Atletico de San Luis": 3.1,
+        };
+
+        // ======================================================================
+        // 2) PREPARACION: xG/xGA ponderados por equipo
+        // ======================================================================
+
+        function construirEquipos() {
+            const xgHist = {}, xgaHist = {}, xgActual = {}, xgaActual = {};
+            for (const [k, v] of Object.entries(XG_CLAUSURA_TOTAL)) xgHist[k] = v / PARTIDOS_JUGADOS_CLAUSURA;
+            for (const [k, v] of Object.entries(XGA_CLAUSURA_TOTAL)) xgaHist[k] = v / PARTIDOS_JUGADOS_CLAUSURA;
+            for (const [k, v] of Object.entries(XG_APERTURA_ACTUAL)) xgActual[k] = v / PARTIDOS_JUGADOS_ACTUAL;
+            for (const [k, v] of Object.entries(XGA_APERTURA_ACTUAL)) xgaActual[k] = v / PARTIDOS_JUGADOS_ACTUAL;
+
+            const avg = (obj) => Object.values(obj).reduce((a, b) => a + b, 0) / Object.values(obj).length;
+            const promLigaXgHist = avg(xgHist);
+            const promLigaXgaHist = avg(xgaHist);
+
+            const nombres = new Set([...Object.keys(xgActual), ...Object.keys(xgaActual)]);
+            const equipos = {};
+            for (const nombre of [...nombres].sort((a, b) => a.localeCompare(b, 'es'))) {
+                const sinHistorial = !(nombre in xgHist);
+                const hXg = nombre in xgHist ? xgHist[nombre] : promLigaXgHist;
+                const hXga = nombre in xgaHist ? xgaHist[nombre] : promLigaXgaHist;
+                const aXg = nombre in xgActual ? xgActual[nombre] : promLigaXgHist;
+                const aXga = nombre in xgaActual ? xgaActual[nombre] : promLigaXgaHist;
+                const xgPond = PESO_HISTORICO * hXg + PESO_ACTUAL * aXg;
+                const xgaPond = PESO_HISTORICO * hXga + PESO_ACTUAL * aXga;
+                equipos[nombre] = { nombre, xgPond, xgaPond, sinHistorial };
+            }
+            const promedioLiga = Object.values(equipos).reduce((a, e) => a + e.xgPond, 0) / Object.values(equipos).length;
+            return { equipos, promedioLiga };
+        }
+
+        // ======================================================================
+        // 3) MOTOR DE PROBABILIDADES (modelo de Poisson)
+        // ======================================================================
+
+        function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+        function poissonPmf(k, lam) {
+            if (lam <= 0) return k === 0 ? 1 : 0;
+            return Math.exp(-lam) * Math.pow(lam, k) / factorial(k);
+        }
+        function matrizMarcadores(lamLocal, lamVisita, maxGoles = 9) {
+            const m = [];
+            for (let i = 0; i <= maxGoles; i++) {
+                const fila = [];
+                for (let j = 0; j <= maxGoles; j++) fila.push(poissonPmf(i, lamLocal) * poissonPmf(j, lamVisita));
+                m.push(fila);
+            }
+            return m;
+        }
+        function prob1x2(m) {
+            const n = m.length;
+            let pLocal = 0, pEmpate = 0, pVisita = 0;
+            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+                if (i > j) pLocal += m[i][j]; else if (i === j) pEmpate += m[i][j]; else pVisita += m[i][j];
+            }
+            return { pLocal, pEmpate, pVisita };
+        }
+        function probBtts(m) {
+            const n = m.length;
+            let pSi = 0;
+            for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) pSi += m[i][j];
+            return { pSi, pNo: 1 - pSi };
+        }
+        function probOverUnder(m, linea) {
+            const n = m.length;
+            let pUnder = 0;
+            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i + j < linea) pUnder += m[i][j];
+            return { pOver: 1 - pUnder, pUnder };
+        }
+        function topMarcadores(m, topN = 3) {
+            const n = m.length;
+            const todos = [];
+            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) todos.push([i, j, m[i][j]]);
+            todos.sort((a, b) => b[2] - a[2]);
+            return todos.slice(0, topN);
+        }
+        function analizarPartido(local, visita, promedioLiga) {
+            const lamLocal = (local.xgPond * visita.xgaPond / promedioLiga) * VENTAJA_LOCAL;
+            const lamVisita = (visita.xgPond * local.xgaPond / promedioLiga) * FACTOR_VISITA;
+            const m = matrizMarcadores(lamLocal, lamVisita);
+            const { pLocal, pEmpate, pVisita } = prob1x2(m);
+            const { pSi, pNo } = probBtts(m);
+            const top3 = topMarcadores(m, 3);
+            return { lamLocal, lamVisita, m, pLocal, pEmpate, pVisita, pSi, pNo, top3 };
+        }
+
+        // ======================================================================
+        // 4) UI
+        // ======================================================================
+
+        const { equipos, promedioLiga } = construirEquipos();
+        const nombresEquipos = Object.keys(equipos);
+
+        // Rango de xG/xGA pond de toda la liga, para escalar las barras 0-100%
+        const maxXg = Math.max(...nombresEquipos.map(n => equipos[n].xgPond));
+        const maxXga = Math.max(...nombresEquipos.map(n => equipos[n].xgaPond));
+
+        const selLocal = document.getElementById('select-local');
+        const selVisita = document.getElementById('select-visita');
+
+        function poblarSelect(select, valorDefault) {
+            select.innerHTML = '';
+            for (const nombre of nombresEquipos) {
+                const opt = document.createElement('option');
+                opt.value = nombre;
+                opt.textContent = nombre;
+                if (nombre === valorDefault) opt.selected = true;
+                select.appendChild(opt);
+            }
+        }
+        poblarSelect(selLocal, 'Cruz Azul');
+        poblarSelect(selVisita, 'Toluca');
+
+        function pct(x) { return (x * 100).toFixed(1) + '%'; }
+
+        function render() {
+            const nombreLocal = selLocal.value;
+            const nombreVisita = selVisita.value;
+            const local = equipos[nombreLocal];
+            const visita = equipos[nombreVisita];
+
+            const aviso = document.getElementById('aviso-historial');
+            const sinHist = [];
+            if (local.sinHistorial) sinHist.push(local.nombre);
+            if (visita.sinHistorial) sinHist.push(visita.nombre);
+            if (sinHist.length) {
+                aviso.textContent = `⚠ ${sinHist.join(' y ')} no tiene historial del Clausura pasado (equipo nuevo en Primera) — se usó el promedio de liga como sustituto.`;
+                aviso.classList.add('visible');
+            } else {
+                aviso.classList.remove('visible');
+            }
+
+            if (nombreLocal === nombreVisita) {
+                document.getElementById('resultados').classList.remove('visible');
+                document.getElementById('placeholder').style.display = 'block';
+                document.getElementById('placeholder').textContent = 'Elegí dos equipos distintos.';
+                return;
+            }
+
+            const a = analizarPartido(local, visita, promedioLiga);
+
+            // --- xG comparativo ---
+            const filas = [
+                { nombre: local.nombre, xg: local.xgPond, xga: local.xgaPond },
+                { nombre: visita.nombre, xg: visita.xgPond, xga: visita.xgaPond },
+            ];
+            document.getElementById('xg-comparativo').innerHTML = filas.map(f => `
+    <div class="xg-row">
+      <div class="xg-nombre">${f.nombre}</div>
+      <div class="xg-bars">
+        <div class="barra-track"><div class="barra-fill ataque" style="width:${(f.xg / maxXg * 100).toFixed(0)}%"></div></div>
+        <div class="barra-track"><div class="barra-fill defensa" style="width:${(f.xga / maxXga * 100).toFixed(0)}%"></div></div>
+      </div>
+      <div class="xg-valor">${f.xg.toFixed(2)}<br>${f.xga.toFixed(2)}</div>
+    </div>
+  `).join('');
+
+            // --- Scoreboard ---
+            document.getElementById('sb-local').textContent = local.nombre;
+            document.getElementById('sb-visita').textContent = visita.nombre;
+            document.getElementById('sb-goles-local').textContent = a.lamLocal.toFixed(2);
+            document.getElementById('sb-goles-visita').textContent = a.lamVisita.toFixed(2);
+            document.getElementById('sb-combinado').textContent = (a.lamLocal + a.lamVisita).toFixed(2) + ' goles';
+
+            // --- 1X2 ---
+            const filas1x2 = [
+                { label: `Gana ${local.nombre}`, valor: a.pLocal, color: 'var(--accent)' },
+                { label: 'Empate', valor: a.pEmpate, color: 'var(--text-muted)' },
+                { label: `Gana ${visita.nombre}`, valor: a.pVisita, color: 'var(--accent-2)' },
+            ];
+            document.getElementById('prob-1x2').innerHTML = filas1x2.map(f => `
+    <div class="prob-row">
+      <div class="prob-label">${f.label}</div>
+      <div class="prob-pct" style="color:${f.color}">${pct(f.valor)}</div>
+      <div class="prob-track"><div class="prob-fill" style="width:${(f.valor * 100).toFixed(0)}%; background:${f.color}"></div></div>
+    </div>
+  `).join('');
+
+            // --- BTTS ---
+            document.getElementById('btts-si').textContent = pct(a.pSi);
+            document.getElementById('btts-no').textContent = pct(a.pNo);
+
+            // --- Over/Under ---
+            document.getElementById('ou-tabla').innerHTML = LINEAS_OU.map(linea => {
+                const { pOver, pUnder } = probOverUnder(a.m, linea);
+                return `
+      <div class="ou-row">
+        <div class="ou-linea">${linea}</div>
+        <div class="ou-track">
+          <div class="ou-fill-over" style="width:${(pOver * 100).toFixed(0)}%"></div>
+        </div>
+        <div class="ou-pct">${pct(pOver)}</div>
+      </div>
+    `;
+            }).join('');
+
+            // --- Top 3 marcadores ---
+            document.getElementById('marcadores').innerHTML = a.top3.map((t, idx) => `
+    <div class="marcador-card" data-rank="#${idx + 1}">
+      <div class="marcador-score">${t[0]}–${t[1]}</div>
+      <div class="marcador-pct">${pct(t[2])}</div>
+    </div>
+  `).join('');
+
+            document.getElementById('resultados').classList.add('visible');
+            document.getElementById('placeholder').style.display = 'none';
+        }
+
+        selLocal.addEventListener('change', render);
+        selVisita.addEventListener('change', render);
+        document.getElementById('btn-swap').addEventListener('click', () => {
+            const tmp = selLocal.value;
+            selLocal.value = selVisita.value;
+            selVisita.value = tmp;
+            render();
+        });
+
+        render();
+    </script>
+</body>
+
+</html>
