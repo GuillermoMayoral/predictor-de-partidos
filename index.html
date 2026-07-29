@@ -27,6 +27,7 @@
             --accent-2-dim: rgba(193, 85, 59, 0.16);
             --ou-over: #6FBF7F;
             --ou-under: #E0923C;
+            --ou-push: #8A93A6;
             --radius: 10px;
             --font-display: 'Oswald', sans-serif;
             --font-body: 'Inter', sans-serif;
@@ -624,6 +625,104 @@
             margin-top: 6px;
         }
 
+        /* Doble oportunidad reutiliza .prob-1x2 / .prob-row / .prob-fill */
+
+        /* Draw No Bet */
+        .dnb-nota {
+            margin: 12px 0 0;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-faint);
+        }
+
+        .dnb-nota b {
+            color: var(--text-muted);
+        }
+
+        /* Goles exactos (linea asiatica): tercer color para "anulada" */
+        .ou-fill-push {
+            height: 100%;
+            background: var(--ou-push);
+        }
+
+        .ou-pct .push {
+            color: var(--ou-push);
+            font-weight: 500;
+        }
+
+        .asiatico-row {
+            grid-template-columns: 52px 1fr;
+        }
+
+        .asiatico-pcts {
+            display: flex;
+            justify-content: space-between;
+            margin: 4px 0 0 62px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .asiatico-pcts .over {
+            color: var(--ou-over);
+        }
+
+        .asiatico-pcts .push {
+            color: var(--ou-push);
+        }
+
+        .asiatico-pcts .under {
+            color: var(--ou-under);
+        }
+
+        .ou-explicacion {
+            margin: -6px 0 14px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Resumen copiable */
+        #resumen-texto {
+            background: var(--bg-input);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text);
+            white-space: pre;
+            overflow-x: auto;
+            margin: 0 0 14px;
+        }
+
+        .copiar-btn {
+            width: 100%;
+            background: var(--accent-dim);
+            border: 1px solid rgba(232, 184, 75, 0.35);
+            color: var(--accent);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .copiar-btn:hover {
+            background: rgba(232, 184, 75, 0.22);
+            border-color: var(--accent);
+        }
+
+        .copiar-btn.copiado {
+            background: rgba(111, 191, 127, 0.18);
+            border-color: var(--ou-over);
+            color: var(--ou-over);
+        }
+
         footer {
             margin-top: 40px;
             text-align: center;
@@ -712,6 +811,17 @@
             </div>
 
             <div class="panel">
+                <p class="panel-title">Doble oportunidad</p>
+                <div class="prob-1x2" id="prob-doble-oportunidad"></div>
+            </div>
+
+            <div class="panel">
+                <p class="panel-title">Empate no apuesta (Draw No Bet)</p>
+                <div class="btts-row" id="dnb-row"></div>
+                <p class="dnb-nota" id="dnb-nota"></p>
+            </div>
+
+            <div class="panel">
                 <p class="panel-title">Ambos anotan</p>
                 <div class="btts-row">
                     <div class="btts-box si">
@@ -732,8 +842,22 @@
             </div>
 
             <div class="panel">
+                <p class="panel-title">Goles exactos — línea entera (asiática)</p>
+                <p class="ou-explicacion">Si el total de goles cae justo en la línea, la apuesta se anula y se devuelve
+                    el dinero (push).</p>
+                <div class="ou-leyenda"><span>Línea</span><span>Over · Anulada · Under</span></div>
+                <div class="ou-tabla" id="asiatico-tabla"></div>
+            </div>
+
+            <div class="panel">
                 <p class="panel-title">Top 3 marcadores más probables</p>
                 <div class="marcadores" id="marcadores"></div>
+            </div>
+
+            <div class="panel">
+                <p class="panel-title">Resumen para copiar</p>
+                <pre id="resumen-texto"></pre>
+                <button class="copiar-btn" id="btn-copiar" type="button">Copiar resumen</button>
             </div>
 
         </div>
@@ -756,12 +880,13 @@
         // ======================================================================
 
         const PARTIDOS_JUGADOS_CLAUSURA = 17;
-        const PARTIDOS_JUGADOS_ACTUAL = 1;
+        const PARTIDOS_JUGADOS_ACTUAL = 2;
         const PESO_HISTORICO = 0.7;
         const PESO_ACTUAL = 0.3;
         const VENTAJA_LOCAL = 1.10;
         const FACTOR_VISITA = 0.92;
         const LINEAS_OU = [1.5, 2.5, 3.5, 4.5];
+        const LINEAS_ASIATICAS = [1, 2, 3, 4];
 
         const XG_CLAUSURA_TOTAL = {
             "Chivas": 40.0, "Cruz Azul": 35.1, "Toluca": 32.5, "Pumas": 30.3, "CF America": 26.8,
@@ -776,16 +901,16 @@
             "Santos Laguna": 28.6, "Puebla": 29.6, "Mazatlan FC": 29.8, "Pumas": 35.7,
         };
         const XG_APERTURA_ACTUAL = {
-            "Cruz Azul": 4.5, "Toluca": 3.0, "Necaxa": 2.3, "Puebla": 2.1, "Tijuana": 2.0,
-            "Santos Laguna": 2.0, "Atlas": 1.8, "Monterrey": 1.8, "CF America": 1.6, "Leon": 1.4,
-            "Atletico de San Luis": 1.3, "Pachuca": 1.1, "Chivas": 1.1, "Queretaro FC": 1.0,
-            "Pumas": 0.9, "FC Juarez": 0.9, "Atlante": 0.7, "Tigres": 0.6,
+            "Necaxa": 5.3, "Cruz Azul": 4.5, "Tijuana": 4.1, "Queretaro FC": 3.6, "Chivas": 3.3,
+            "CF America": 3.1, "Toluca": 3.0, "Atlas": 2.9, "Monterrey": 2.9, "Santos Laguna": 2.8,
+            "Pachuca": 2.6, "Leon": 2.2, "Puebla": 2.1, "Tigres": 2.0, "Atletico de San Luis": 1.8,
+            "Atlante": 1.5, "FC Juarez": 1.4, "Pumas": 0.9,
         };
         const XGA_APERTURA_ACTUAL = {
-            "Pachuca": 0.3, "Tijuana": 0.6, "Necaxa": 0.7, "CF America": 1.0, "FC Juarez": 1.2,
-            "Atlas": 1.4, "Queretaro FC": 1.6, "Toluca": 1.8, "Chivas": 1.8, "Santos Laguna": 1.8,
-            "Leon": 1.8, "Monterrey": 2.0, "Tigres": 2.0, "Puebla": 2.2, "Cruz Azul": 2.2,
-            "Atlante": 2.3, "Pumas": 2.3, "Atletico de San Luis": 3.1,
+            "Tijuana": 1.5, "CF America": 1.7, "Necaxa": 1.7, "Toluca": 1.8, "Atlas": 2.1,
+            "Puebla": 2.2, "Cruz Azul": 2.2, "Chivas": 2.3, "Pumas": 2.3, "Tigres": 2.5,
+            "Pachuca": 3.0, "Santos Laguna": 3.0, "Queretaro FC": 3.1, "FC Juarez": 3.4,
+            "Atlante": 3.8, "Leon": 3.8, "Atletico de San Luis": 4.5, "Monterrey": 5.0,
         };
 
         // ======================================================================
@@ -857,6 +982,34 @@
             for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i + j < linea) pUnder += m[i][j];
             return { pOver: 1 - pUnder, pUnder };
         }
+        function probAsiatico(m, lineaEntera) {
+            // Linea entera (1, 2, 3, 4...): si el total de goles CAE EXACTO en la
+            // linea, la apuesta se anula (push) y se devuelve el dinero.
+            const n = m.length;
+            let pUnder = 0, pPush = 0, pOver = 0;
+            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+                const total = i + j;
+                if (total < lineaEntera) pUnder += m[i][j];
+                else if (total === lineaEntera) pPush += m[i][j];
+                else pOver += m[i][j];
+            }
+            return { pOver, pPush, pUnder };
+        }
+        function probDobleOportunidad(pLocal, pEmpate, pVisita) {
+            return {
+                p1X: pLocal + pEmpate,
+                p12: pLocal + pVisita,
+                pX2: pVisita + pEmpate,
+            };
+        }
+        function probDrawNoBet(pLocal, pEmpate, pVisita) {
+            const base = pLocal + pVisita; // se excluye el empate (anulado) y se renormaliza
+            return {
+                pGanaLocal: base > 0 ? pLocal / base : 0,
+                pGanaVisita: base > 0 ? pVisita / base : 0,
+                pAnulada: pEmpate,
+            };
+        }
         function topMarcadores(m, topN = 3) {
             const n = m.length;
             const todos = [];
@@ -902,6 +1055,61 @@
         poblarSelect(selVisita, 'Toluca');
 
         function pct(x) { return (x * 100).toFixed(1) + '%'; }
+
+        function generarResumen({ local, visita, a, p1X, p12, pX2, pGanaLocal, pGanaVisita, pAnulada }) {
+            const L = (s, w) => String(s).padEnd(w, ' ');
+            const lineas = [];
+
+            lineas.push(`PREDICTOR LIGA MX — ${local.nombre} vs ${visita.nombre}`);
+            lineas.push(`Apertura 2026/2027 · xG/xGA ponderado 70% Clausura + 30% actual`);
+            lineas.push('');
+            lineas.push('xG / xGA PONDERADO (por partido)');
+            lineas.push(`  ${L(local.nombre, 22)} xG ${local.xgPond.toFixed(2)}   xGA ${local.xgaPond.toFixed(2)}`);
+            lineas.push(`  ${L(visita.nombre, 22)} xG ${visita.xgPond.toFixed(2)}   xGA ${visita.xgaPond.toFixed(2)}`);
+            lineas.push('');
+            lineas.push('GOLES ESPERADOS');
+            lineas.push(`  ${L(local.nombre, 22)} ${a.lamLocal.toFixed(2)}`);
+            lineas.push(`  ${L(visita.nombre, 22)} ${a.lamVisita.toFixed(2)}`);
+            lineas.push(`  ${L('Combinado', 22)} ${(a.lamLocal + a.lamVisita).toFixed(2)}`);
+            lineas.push('');
+            lineas.push('1X2');
+            lineas.push(`  ${L('Gana ' + local.nombre, 22)} ${pct(a.pLocal)}`);
+            lineas.push(`  ${L('Empate', 22)} ${pct(a.pEmpate)}`);
+            lineas.push(`  ${L('Gana ' + visita.nombre, 22)} ${pct(a.pVisita)}`);
+            lineas.push('');
+            lineas.push('DOBLE OPORTUNIDAD');
+            lineas.push(`  ${L(local.nombre + ' o empate', 26)} ${pct(p1X)}`);
+            lineas.push(`  ${L(local.nombre + ' o ' + visita.nombre, 26)} ${pct(p12)}`);
+            lineas.push(`  ${L(visita.nombre + ' o empate', 26)} ${pct(pX2)}`);
+            lineas.push('');
+            lineas.push('EMPATE NO APUESTA (Draw No Bet)');
+            lineas.push(`  ${L(local.nombre, 22)} ${pct(pGanaLocal)}`);
+            lineas.push(`  ${L(visita.nombre, 22)} ${pct(pGanaVisita)}`);
+            lineas.push(`  ${L('(Empate, anulada)', 22)} ${pct(pAnulada)}`);
+            lineas.push('');
+            lineas.push('AMBOS ANOTAN');
+            lineas.push(`  ${L('Sí', 22)} ${pct(a.pSi)}`);
+            lineas.push(`  ${L('No', 22)} ${pct(a.pNo)}`);
+            lineas.push('');
+            lineas.push('OVER / UNDER');
+            for (const linea of LINEAS_OU) {
+                const { pOver, pUnder } = probOverUnder(a.m, linea);
+                lineas.push(`  ${L(linea, 8)} Over ${L(pct(pOver), 8)} Under ${pct(pUnder)}`);
+            }
+            lineas.push('');
+            lineas.push('GOLES EXACTOS — LINEA ASIATICA (con anulacion / push)');
+            for (const linea of LINEAS_ASIATICAS) {
+                const { pOver, pPush, pUnder } = probAsiatico(a.m, linea);
+                lineas.push(`  ${L(linea, 8)} Over ${L(pct(pOver), 8)} Anulada ${L(pct(pPush), 8)} Under ${pct(pUnder)}`);
+            }
+            lineas.push('');
+            lineas.push('TOP 3 MARCADORES');
+            a.top3.forEach((t, idx) => {
+                lineas.push(`  ${idx + 1}) ${L(t[0] + '-' + t[1], 8)} ${pct(t[2])}`);
+            });
+
+            return lineas.join('\n');
+        }
 
         function render() {
             const nombreLocal = selLocal.value;
@@ -966,6 +1174,35 @@
     </div>
   `).join('');
 
+            // --- Doble oportunidad ---
+            const { p1X, p12, pX2 } = probDobleOportunidad(a.pLocal, a.pEmpate, a.pVisita);
+            const filasDobleOp = [
+                { label: `${local.nombre} o empate`, valor: p1X, color: 'var(--accent)' },
+                { label: `${local.nombre} o ${visita.nombre}`, valor: p12, color: 'var(--text-muted)' },
+                { label: `${visita.nombre} o empate`, valor: pX2, color: 'var(--accent-2)' },
+            ];
+            document.getElementById('prob-doble-oportunidad').innerHTML = filasDobleOp.map(f => `
+    <div class="prob-row">
+      <div class="prob-label">${f.label}</div>
+      <div class="prob-pct" style="color:${f.color}">${pct(f.valor)}</div>
+      <div class="prob-track"><div class="prob-fill" style="width:${(f.valor * 100).toFixed(0)}%; background:${f.color}"></div></div>
+    </div>
+  `).join('');
+
+            // --- Draw No Bet ---
+            const { pGanaLocal, pGanaVisita, pAnulada } = probDrawNoBet(a.pLocal, a.pEmpate, a.pVisita);
+            document.getElementById('dnb-row').innerHTML = `
+    <div class="btts-box si">
+      <div class="valor">${pct(pGanaLocal)}</div>
+      <div class="etiqueta">${local.nombre}</div>
+    </div>
+    <div class="btts-box no">
+      <div class="valor">${pct(pGanaVisita)}</div>
+      <div class="etiqueta">${visita.nombre}</div>
+    </div>
+  `;
+            document.getElementById('dnb-nota').innerHTML = `Si empatan, la apuesta se anula y se devuelve — probabilidad de empate: <b>${pct(pAnulada)}</b>`;
+
             // --- BTTS ---
             document.getElementById('btts-si').textContent = pct(a.pSi);
             document.getElementById('btts-no').textContent = pct(a.pNo);
@@ -985,6 +1222,28 @@
     `;
             }).join('');
 
+            // --- Goles exactos (linea asiatica, con push) ---
+            document.getElementById('asiatico-tabla').innerHTML = LINEAS_ASIATICAS.map(linea => {
+                const { pOver, pPush, pUnder } = probAsiatico(a.m, linea);
+                return `
+      <div class="asiatico-item">
+        <div class="ou-row asiatico-row">
+          <div class="ou-linea">${linea}</div>
+          <div class="ou-track">
+            <div class="ou-fill-over" style="width:${(pOver * 100).toFixed(1)}%"></div>
+            <div class="ou-fill-push" style="width:${(pPush * 100).toFixed(1)}%"></div>
+            <div class="ou-fill-under" style="width:${(pUnder * 100).toFixed(1)}%"></div>
+          </div>
+        </div>
+        <div class="asiatico-pcts">
+          <span class="over">Over ${pct(pOver)}</span>
+          <span class="push">Anulada ${pct(pPush)}</span>
+          <span class="under">Under ${pct(pUnder)}</span>
+        </div>
+      </div>
+    `;
+            }).join('');
+
             // --- Top 3 marcadores ---
             document.getElementById('marcadores').innerHTML = a.top3.map((t, idx) => `
     <div class="marcador-card" data-rank="#${idx + 1}">
@@ -992,6 +1251,11 @@
       <div class="marcador-pct">${pct(t[2])}</div>
     </div>
   `).join('');
+
+            // --- Resumen para copiar ---
+            document.getElementById('resumen-texto').textContent = generarResumen({
+                local, visita, a, p1X, p12, pX2, pGanaLocal, pGanaVisita, pAnulada,
+            });
 
             document.getElementById('resultados').classList.add('visible');
             document.getElementById('placeholder').style.display = 'none';
@@ -1005,6 +1269,43 @@
             selVisita.value = tmp;
             render();
         });
+
+        document.getElementById('btn-copiar').addEventListener('click', () => {
+            const texto = document.getElementById('resumen-texto').textContent;
+            const btn = document.getElementById('btn-copiar');
+
+            function marcarCopiado() {
+                const original = btn.textContent;
+                btn.textContent = '✓ Copiado';
+                btn.classList.add('copiado');
+                setTimeout(() => { btn.textContent = original; btn.classList.remove('copiado'); }, 1800);
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(texto).then(marcarCopiado).catch(() => copiarConFallback(texto, marcarCopiado));
+            } else {
+                copiarConFallback(texto, marcarCopiado);
+            }
+        });
+
+        function copiarConFallback(texto, onOk) {
+            // navigator.clipboard requiere contexto seguro (https o localhost); si el
+            // archivo se abrio directo con file:// caemos a este metodo clasico.
+            const area = document.createElement('textarea');
+            area.value = texto;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            try {
+                document.execCommand('copy');
+                onOk();
+            } catch (e) {
+                alert('No se pudo copiar automaticamente. Selecciona el texto manualmente y usa Ctrl+C / Cmd+C.');
+            }
+            document.body.removeChild(area);
+        }
 
         render();
     </script>

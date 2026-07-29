@@ -51,7 +51,7 @@ import unicodedata
 # ======================================================================
 
 PARTIDOS_JUGADOS_CLAUSURA = 17   # Clausura 2025/2026, torneo completo
-PARTIDOS_JUGADOS_ACTUAL = 1      # Apertura 2026/2027, jornadas jugadas hasta ahora
+PARTIDOS_JUGADOS_ACTUAL = 2      # Apertura 2026/2027, jornadas jugadas hasta ahora
 
 PESO_HISTORICO = 0.7
 PESO_ACTUAL = 0.3
@@ -70,18 +70,18 @@ XGA_CLAUSURA_TOTAL = {
     "Santos Laguna": 28.6, "Puebla": 29.6, "Mazatlan FC": 29.8, "Pumas": 35.7,
 }
 
-# --- Apertura 2026/2027 (torneo actual, YA es promedio por partido si PARTIDOS_JUGADOS_ACTUAL=1) ---
+# --- Apertura 2026/2027 (torneo actual, TOTALES acumulados a dividir entre PARTIDOS_JUGADOS_ACTUAL) ---
 XG_APERTURA_ACTUAL = {
-    "Cruz Azul": 4.5, "Toluca": 3.0, "Necaxa": 2.3, "Puebla": 2.1, "Tijuana": 2.0,
-    "Santos Laguna": 2.0, "Atlas": 1.8, "Monterrey": 1.8, "CF America": 1.6, "Leon": 1.4,
-    "Atletico de San Luis": 1.3, "Pachuca": 1.1, "Chivas": 1.1, "Queretaro FC": 1.0,
-    "Pumas": 0.9, "FC Juarez": 0.9, "Atlante": 0.7, "Tigres": 0.6,
+    "Necaxa": 5.3, "Cruz Azul": 4.5, "Tijuana": 4.1, "Queretaro FC": 3.6, "Chivas": 3.3,
+    "CF America": 3.1, "Toluca": 3.0, "Atlas": 2.9, "Monterrey": 2.9, "Santos Laguna": 2.8,
+    "Pachuca": 2.6, "Leon": 2.2, "Puebla": 2.1, "Tigres": 2.0, "Atletico de San Luis": 1.8,
+    "Atlante": 1.5, "FC Juarez": 1.4, "Pumas": 0.9,
 }
 XGA_APERTURA_ACTUAL = {
-    "Pachuca": 0.3, "Tijuana": 0.6, "Necaxa": 0.7, "CF America": 1.0, "FC Juarez": 1.2,
-    "Atlas": 1.4, "Queretaro FC": 1.6, "Toluca": 1.8, "Chivas": 1.8, "Santos Laguna": 1.8,
-    "Leon": 1.8, "Monterrey": 2.0, "Tigres": 2.0, "Puebla": 2.2, "Cruz Azul": 2.2,
-    "Atlante": 2.3, "Pumas": 2.3, "Atletico de San Luis": 3.1,
+    "Tijuana": 1.5, "CF America": 1.7, "Necaxa": 1.7, "Toluca": 1.8, "Atlas": 2.1,
+    "Puebla": 2.2, "Cruz Azul": 2.2, "Chivas": 2.3, "Pumas": 2.3, "Tigres": 2.5,
+    "Pachuca": 3.0, "Santos Laguna": 3.0, "Queretaro FC": 3.1, "FC Juarez": 3.4,
+    "Atlante": 3.8, "Leon": 3.8, "Atletico de San Luis": 4.5, "Monterrey": 5.0,
 }
 
 # Ajustes de localia (tipico en modelos de goles esperados: el local
