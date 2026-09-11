@@ -5,40 +5,59 @@ Predictor Liga MX - Regresion a la Media Ponderada (xG / xGA)
 ================================================================
 Version autocontenida: sin scraping, sin FotMob, sin navegador. Los
 datos de xG/xGA se cargaron a mano desde las capturas de la app de
-FotMob (Clausura 2025/2026 completo + Apertura 2026/2027 Jornada 1).
+FotMob (Clausura 2025/2026 completo + Apertura 2026/2027).
 
 Metodologia
 -----------
-    xG_ponderado  = 0.70 * xG_promedio(Clausura pasado, por partido)  + 0.30 * xG_promedio(Apertura actual, por partido)
-    xGA_ponderado = 0.70 * xGA_promedio(Clausura pasado, por partido) + 0.30 * xGA_promedio(Apertura actual, por partido)
+    xG_ponderado  = peso_hist * xG_promedio(Clausura pasado, por partido)  + peso_actual * xG_promedio(Apertura actual, por partido)
+    xGA_ponderado = peso_hist * xGA_promedio(Clausura pasado, por partido) + peso_actual * xGA_promedio(Apertura actual, por partido)
+
+peso_hist / peso_actual YA NO son fijos en 70/30: se calculan con
+encogimiento bayesiano segun cuantos partidos lleva jugados el torneo
+actual (peso_actual = n / (n + K), ver calcular_pesos). Con pocos
+partidos el modelo confia mas en el Clausura; a medida que se acumulan
+jornadas migra solo, sin tener que decidir el numero cada semana.
 
 El Clausura pasado se dividio entre 17 partidos jugados. El Apertura
-actual (Jornada 1) NO se divide porque ya es el promedio de 1 partido.
+actual se divide entre PARTIDOS_JUGADOS_ACTUAL.
 
-Con el xG/xGA ponderado de cada equipo se arma un modelo de Poisson:
+Con el xG/xGA ponderado de cada equipo se arma un modelo de Poisson,
+con el ajuste de Dixon-Coles aplicado a los 4 marcadores bajos (0-0,
+1-0, 0-1, 1-1) para corregir la correlacion que existe ahi entre goles
+del local y de la visita (ver RHO_DIXON_COLES):
 
     goles_esperados_local  = (xG_pond_local  * xGA_pond_visita / promedio_liga) * ventaja_local
     goles_esperados_visita = (xG_pond_visita * xGA_pond_local  / promedio_liga) * factor_visita
 
-Y con esos dos "lambda" de Poisson se calculan:
+Y con esos dos "lambda" de Poisson (ya con el ajuste Dixon-Coles) se
+calculan:
     - Probabilidad de gol individual esperado por equipo
     - 1X2 (gana local / empate / gana visita)
     - Ambos anotan (BTTS) si / no
     - Tabla de Over/Under de 1.5 a 4.5
     - Top 3 marcadores mas probables
+    - EV (valor esperado) de cada mercado si le pasas la cuota de la casa
 
 Actualizar los datos
 ---------------------
 Cuando se juegue otra jornada, actualiza los diccionarios XG_APERTURA_ACTUAL
 y XGA_APERTURA_ACTUAL de abajo con los xG/xGA acumulados de FotMob, y
 cambia PARTIDOS_JUGADOS_ACTUAL al numero de jornadas ya jugadas (para
-que se siga dividiendo bien y quede en "por partido").
+que se siga dividiendo bien y quede en "por partido"). El peso
+historico/actual se recalcula solo -- no hace falta tocarlo a mano.
 
 Uso
 ---
     python liga_mx_predictor.py                 # modo interactivo, te pregunta los equipos
     python liga_mx_predictor.py --local "Cruz Azul" --visita "Toluca"
     python liga_mx_predictor.py --listar         # ver los nombres de equipo validos
+
+    # Con cuotas de la casa de apuestas, para ver el EV de cada mercado:
+    python liga_mx_predictor.py --local "Cruz Azul" --visita "Toluca" \\
+        --cuota-local 1.85 --cuota-empate 3.40 --cuota-visita 4.20
+
+    # Desactivar el ajuste Dixon-Coles (comparar contra Poisson puro):
+    python liga_mx_predictor.py --local "Cruz Azul" --visita "Toluca" --rho 0
 """
 
 import argparse
@@ -51,10 +70,27 @@ import unicodedata
 # ======================================================================
 
 PARTIDOS_JUGADOS_CLAUSURA = 17   # Clausura 2025/2026, torneo completo
-PARTIDOS_JUGADOS_ACTUAL = 2      # Apertura 2026/2027, jornadas jugadas hasta ahora
+PARTIDOS_JUGADOS_ACTUAL = 7      # Apertura 2026/2027, jornadas jugadas CON DATOS DE xG/xGA cargados abajo
 
-PESO_HISTORICO = 0.7
-PESO_ACTUAL = 0.3
+# --- Peso historico vs actual: encogimiento bayesiano dinamico ---
+# En vez de un 70/30 fijo, el peso del torneo actual crece solo a medida
+# que se juegan mas jornadas: peso_actual = n / (n + K). Con pocos
+# partidos el modelo sigue confiando fuerte en el Clausura pasado (su
+# "identidad" real); con mas partidos, migra hacia el torneo actual sin
+# que haya que estar decidiendo el numero a mano cada semana.
+#   Ejemplo: K=8, n=7 (Jornada 7) -> peso_actual = 7/15 = 46.7% -- ya
+#   casi 50/50, el modelo empieza a confiar tanto en lo que va del
+#   Apertura como en el Clausura pasado.
+K_BAYESIANO = 8
+
+
+def calcular_pesos(partidos_jugados: int, k: int = K_BAYESIANO):
+    peso_actual = partidos_jugados / (partidos_jugados + k)
+    peso_historico = 1.0 - peso_actual
+    return peso_historico, peso_actual
+
+
+PESO_HISTORICO, PESO_ACTUAL = calcular_pesos(PARTIDOS_JUGADOS_ACTUAL)
 
 # --- Clausura 2025/2026 (torneo completo, TOTALES a dividir entre 17) ---
 XG_CLAUSURA_TOTAL = {
@@ -72,22 +108,32 @@ XGA_CLAUSURA_TOTAL = {
 
 # --- Apertura 2026/2027 (torneo actual, TOTALES acumulados a dividir entre PARTIDOS_JUGADOS_ACTUAL) ---
 XG_APERTURA_ACTUAL = {
-    "Necaxa": 5.3, "Cruz Azul": 4.5, "Tijuana": 4.1, "Queretaro FC": 3.6, "Chivas": 3.3,
-    "CF America": 3.1, "Toluca": 3.0, "Atlas": 2.9, "Monterrey": 2.9, "Santos Laguna": 2.8,
-    "Pachuca": 2.6, "Leon": 2.2, "Puebla": 2.1, "Tigres": 2.0, "Atletico de San Luis": 1.8,
-    "Atlante": 1.5, "FC Juarez": 1.4, "Pumas": 0.9,
+    "Necaxa": 13.6, "Cruz Azul": 13.5, "Tigres": 12.1, "Chivas": 11.4, "Monterrey": 11.2,
+    "Toluca": 10.6, "Tijuana": 10.2, "Queretaro FC": 10.0, "CF America": 9.8, "Pachuca": 9.5,
+    "Leon": 8.9, "Atlante": 8.7, "Atlas": 7.9, "Atletico de San Luis": 7.9, "Santos Laguna": 7.7,
+    "Pumas": 7.3, "Puebla": 7.2, "FC Juarez": 4.3,
 }
 XGA_APERTURA_ACTUAL = {
-    "Tijuana": 1.5, "CF America": 1.7, "Necaxa": 1.7, "Toluca": 1.8, "Atlas": 2.1,
-    "Puebla": 2.2, "Cruz Azul": 2.2, "Chivas": 2.3, "Pumas": 2.3, "Tigres": 2.5,
-    "Pachuca": 3.0, "Santos Laguna": 3.0, "Queretaro FC": 3.1, "FC Juarez": 3.4,
-    "Atlante": 3.8, "Leon": 3.8, "Atletico de San Luis": 4.5, "Monterrey": 5.0,
+    "Toluca": 5.7, "Tijuana": 6.1, "Chivas": 6.9, "CF America": 7.3, "Puebla": 8.1,
+    "Cruz Azul": 8.6, "Monterrey": 8.7, "Queretaro FC": 9.1, "Pumas": 9.2, "Necaxa": 9.9,
+    "Leon": 10.1, "Santos Laguna": 10.6, "Atletico de San Luis": 10.6, "Pachuca": 11.0,
+    "Tigres": 11.0, "Atlas": 11.9, "Atlante": 11.9, "FC Juarez": 15.1,
 }
 
 # Ajustes de localia (tipico en modelos de goles esperados: el local
 # rinde ~10% mas de lo esperado, el visitante ~8% menos).
 VENTAJA_LOCAL = 1.10
 FACTOR_VISITA = 0.92
+
+# Ajuste Dixon-Coles: el modelo de Poisson puro asume que los goles del
+# local y de la visita son independientes, pero en partidos reales hay
+# una correlacion leve en marcadores bajos (0-0, 1-0, 0-1, 1-1) -- por
+# manejo de tiempo, cambios tacticos cuando alguien va arriba, etc.
+# RHO_DIXON_COLES es un valor DE REFERENCIA de la literatura (Dixon &
+# Coles, 1997), no esta calibrado especificamente con datos historicos
+# de Liga MX partido-por-partido -- si en algun momento conseguimos esos
+# datos, se puede ajustar este numero por maxima verosimilitud.
+RHO_DIXON_COLES = -0.11
 
 
 # ======================================================================
@@ -160,11 +206,39 @@ def poisson_pmf(k: int, lam: float) -> float:
     return math.exp(-lam) * lam ** k / math.factorial(k)
 
 
-def matriz_marcadores(lambda_local: float, lambda_visita: float, max_goles: int = 9):
-    return [
+def _tau_dixon_coles(x: int, y: int, lam: float, mu: float, rho: float) -> float:
+    """Factor de correlacion de Dixon-Coles para los 4 marcadores bajos
+    donde el supuesto de independencia de Poisson falla mas seguido."""
+    if x == 0 and y == 0:
+        return 1.0 - (lam * mu * rho)
+    if x == 0 and y == 1:
+        return 1.0 + (lam * rho)
+    if x == 1 and y == 0:
+        return 1.0 + (mu * rho)
+    if x == 1 and y == 1:
+        return 1.0 - rho
+    return 1.0
+
+
+def matriz_marcadores(lambda_local: float, lambda_visita: float, max_goles: int = 9,
+                       rho: float = None):
+    if rho is None:
+        rho = RHO_DIXON_COLES
+    matriz = [
         [poisson_pmf(i, lambda_local) * poisson_pmf(j, lambda_visita) for j in range(max_goles + 1)]
         for i in range(max_goles + 1)
     ]
+    if rho:
+        for i in (0, 1):
+            for j in (0, 1):
+                matriz[i][j] *= _tau_dixon_coles(i, j, lambda_local, lambda_visita, rho)
+        # El tau puede correr la suma total lejos de 1.0 cuando rho es un
+        # valor de referencia (no calibrado por maxima verosimilitud para
+        # esta liga en particular) -- renormalizamos para que las
+        # probabilidades sigan sumando 100%.
+        total = sum(sum(fila) for fila in matriz)
+        matriz = [[celda / total for celda in fila] for fila in matriz]
+    return matriz
 
 
 def probabilidades_1x2(matriz):
@@ -196,11 +270,20 @@ def top_marcadores(matriz, top_n: int = 3):
     return todos[:top_n]
 
 
-def analizar_partido(local: dict, visita: dict, promedio_liga: float):
+def calcular_ev(probabilidad: float, cuota_decimal: float) -> float:
+    """Valor esperado por cada $1 apostado, con la cuota en formato
+    decimal (ej 2.10 = devuelve 2.10 por cada 1 apostado, capital
+    incluido). EV > 0 significa que el modelo ve valor en esa apuesta;
+    EV < 0 significa que la cuota ya tiene esa probabilidad descontada
+    (o de mas) y no conviene apostarla aunque la probabilidad sea alta."""
+    return probabilidad * cuota_decimal - 1.0
+
+
+def analizar_partido(local: dict, visita: dict, promedio_liga: float, rho: float = None):
     lam_local = (local["xg_pond"] * visita["xga_pond"] / promedio_liga) * VENTAJA_LOCAL
     lam_visita = (visita["xg_pond"] * local["xga_pond"] / promedio_liga) * FACTOR_VISITA
 
-    matriz = matriz_marcadores(lam_local, lam_visita)
+    matriz = matriz_marcadores(lam_local, lam_visita, rho=rho)
     p_l, p_e, p_v = probabilidades_1x2(matriz)
     p_btts_si, p_btts_no = probabilidad_btts(matriz)
     top3 = top_marcadores(matriz, 3)
@@ -225,17 +308,24 @@ def analizar_partido(local: dict, visita: dict, promedio_liga: float):
 LINEAS_OU = [1.5, 2.5, 3.5, 4.5]
 
 
-def imprimir_reporte(local: dict, visita: dict, promedio_liga: float):
-    a = analizar_partido(local, visita, promedio_liga)
+def imprimir_reporte(local: dict, visita: dict, promedio_liga: float, cuotas: dict = None, rho: float = None):
+    if rho is None:
+        rho = RHO_DIXON_COLES
+    a = analizar_partido(local, visita, promedio_liga, rho=rho)
+    cuotas = cuotas or {}
 
     print("=" * 64)
     print(f"  {local['nombre']}  (Local)   vs   {visita['nombre']}  (Visitante)")
     print("=" * 64)
 
+    print(f"\nPesos usados: {PESO_HISTORICO*100:.1f}% Clausura + {PESO_ACTUAL*100:.1f}% actual "
+          f"(bayesiano, K={K_BAYESIANO}, {PARTIDOS_JUGADOS_ACTUAL} partidos)   |   "
+          f"Dixon-Coles rho={rho}")
+
     def flag(e):
         return "  [!] sin historial de Clausura, se uso promedio de liga" if e["sin_historial"] else ""
 
-    print("\nxG / xGA ponderados (70% Clausura + 30% Apertura actual):")
+    print("\nxG / xGA ponderados:")
     print(f"  {local['nombre']:<22} xG={local['xg_pond']:.2f}   xGA={local['xga_pond']:.2f}{flag(local)}")
     print(f"  {visita['nombre']:<22} xG={visita['xg_pond']:.2f}   xGA={visita['xga_pond']:.2f}{flag(visita)}")
 
@@ -244,14 +334,23 @@ def imprimir_reporte(local: dict, visita: dict, promedio_liga: float):
     print(f"  {visita['nombre']:<22} {a['lam_visita']:.2f}")
     print(f"  Combinado (total de goles esperado del partido): {a['lam_local'] + a['lam_visita']:.2f}")
 
+    def linea_ev(etiqueta: str, prob: float, clave_cuota: str, ancho: int = 20):
+        texto = f"  {etiqueta:<{ancho}} {prob*100:5.1f}%"
+        cuota = cuotas.get(clave_cuota)
+        if cuota:
+            ev = calcular_ev(prob, cuota)
+            marca = " <-- VALOR" if ev > 0 else ""
+            texto += f"    cuota {cuota:.2f}   EV {ev*100:+6.1f}%{marca}"
+        return texto
+
     print("\n1X2:")
-    print(f"  Gana {local['nombre']:<20} {a['p_local']*100:5.1f}%")
-    print(f"  Empate               {a['p_empate']*100:5.1f}%")
-    print(f"  Gana {visita['nombre']:<20} {a['p_visita']*100:5.1f}%")
+    print(linea_ev(f"Gana {local['nombre']}", a["p_local"], "local"))
+    print(linea_ev("Empate", a["p_empate"], "empate"))
+    print(linea_ev(f"Gana {visita['nombre']}", a["p_visita"], "visita"))
 
     print("\nAmbos anotan (BTTS):")
-    print(f"  Si                    {a['p_btts_si']*100:5.1f}%")
-    print(f"  No                    {a['p_btts_no']*100:5.1f}%")
+    print(linea_ev("Si", a["p_btts_si"], "btts_si"))
+    print(linea_ev("No", a["p_btts_no"], "btts_no"))
 
     print("\nOver / Under:")
     for linea in LINEAS_OU:
@@ -262,6 +361,9 @@ def imprimir_reporte(local: dict, visita: dict, promedio_liga: float):
     for i, j, p in a["top3"]:
         print(f"  {local['nombre']} {i} - {j} {visita['nombre']:<15}  {p*100:5.1f}%")
     print()
+    if not cuotas:
+        print("(Tip: pasa --cuota-local, --cuota-empate, --cuota-visita, --cuota-btts-si o "
+              "--cuota-btts-no para ver el EV de cada cuota que te ofrece la casa de apuestas.)\n")
 
 
 # ======================================================================
@@ -275,6 +377,13 @@ def main():
     p.add_argument("--local", type=str, help="Equipo local")
     p.add_argument("--visita", type=str, help="Equipo visitante")
     p.add_argument("--listar", action="store_true", help="Lista los nombres de equipo validos y termina")
+    p.add_argument("--cuota-local", type=float, help="Cuota decimal que ofrece la casa para 'gana local' (calcula EV)")
+    p.add_argument("--cuota-empate", type=float, help="Cuota decimal para 'empate' (calcula EV)")
+    p.add_argument("--cuota-visita", type=float, help="Cuota decimal para 'gana visita' (calcula EV)")
+    p.add_argument("--cuota-btts-si", type=float, help="Cuota decimal para 'ambos anotan: si' (calcula EV)")
+    p.add_argument("--cuota-btts-no", type=float, help="Cuota decimal para 'ambos anotan: no' (calcula EV)")
+    p.add_argument("--rho", type=float, default=RHO_DIXON_COLES,
+                    help=f"Rho de Dixon-Coles a usar (default {RHO_DIXON_COLES}). Pasa 0 para desactivar el ajuste.")
     args = p.parse_args()
 
     if args.listar:
@@ -301,7 +410,16 @@ def main():
         print(f"No reconozco el equipo '{nombre_visita}'. Corre con --listar para ver los nombres validos.")
         sys.exit(1)
 
-    imprimir_reporte(equipos[local], equipos[visita], promedio_liga)
+    cuotas = {
+        "local": args.cuota_local,
+        "empate": args.cuota_empate,
+        "visita": args.cuota_visita,
+        "btts_si": args.cuota_btts_si,
+        "btts_no": args.cuota_btts_no,
+    }
+    cuotas = {k: v for k, v in cuotas.items() if v}
+
+    imprimir_reporte(equipos[local], equipos[visita], promedio_liga, cuotas, rho=args.rho)
 
 
 if __name__ == "__main__":

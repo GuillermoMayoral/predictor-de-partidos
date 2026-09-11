@@ -219,6 +219,83 @@
             height: 13px;
         }
 
+        /* ---------- Cuotas (EV) ---------- */
+        .cuotas-panel {
+            margin-top: 16px;
+        }
+
+        .cuotas-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 560px) {
+            .cuotas-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .cuota-field label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            margin-bottom: 6px;
+        }
+
+        .cuota-field input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--line-strong);
+            border-radius: 7px;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            padding: 9px 10px;
+        }
+
+        .cuota-field input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+            border-color: var(--accent);
+        }
+
+        .cuota-field input::placeholder {
+            color: var(--text-faint);
+        }
+
+        .pesos-info {
+            margin: 14px 2px 0;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-faint);
+            letter-spacing: 0.02em;
+        }
+
+        .ev-tag {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            margin-left: 8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .ev-tag.positivo {
+            background: rgba(111, 191, 127, 0.16);
+            color: var(--ou-over);
+        }
+
+        .ev-tag.negativo {
+            background: rgba(240, 237, 228, 0.06);
+            color: var(--text-faint);
+        }
+
         /* ---------- Aviso sin historial ---------- */
         .aviso {
             margin-top: 16px;
@@ -779,7 +856,35 @@
             </button>
         </div>
 
+        <div class="panel cuotas-panel">
+            <p class="panel-title">Cuotas de la casa (opcional, para calcular EV)</p>
+            <div class="cuotas-grid">
+                <div class="cuota-field">
+                    <label for="cuota-local">Local</label>
+                    <input type="number" id="cuota-local" step="0.01" min="1" placeholder="1.85">
+                </div>
+                <div class="cuota-field">
+                    <label for="cuota-empate">Empate</label>
+                    <input type="number" id="cuota-empate" step="0.01" min="1" placeholder="3.40">
+                </div>
+                <div class="cuota-field">
+                    <label for="cuota-visita">Visita</label>
+                    <input type="number" id="cuota-visita" step="0.01" min="1" placeholder="4.20">
+                </div>
+                <div class="cuota-field">
+                    <label for="cuota-btts-si">BTTS Sí</label>
+                    <input type="number" id="cuota-btts-si" step="0.01" min="1" placeholder="1.70">
+                </div>
+                <div class="cuota-field">
+                    <label for="cuota-btts-no">BTTS No</label>
+                    <input type="number" id="cuota-btts-no" step="0.01" min="1" placeholder="2.10">
+                </div>
+            </div>
+        </div>
+
         <p class="aviso" id="aviso-historial"></p>
+
+        <p class="pesos-info" id="pesos-info"></p>
 
         <div id="resultados">
 
@@ -881,10 +986,30 @@
 
         const PARTIDOS_JUGADOS_CLAUSURA = 17;
         const PARTIDOS_JUGADOS_ACTUAL = 2;
-        const PESO_HISTORICO = 0.7;
-        const PESO_ACTUAL = 0.3;
+
+        // --- Peso historico vs actual: encogimiento bayesiano dinamico ---
+        // En vez de un 70/30 fijo, el peso del torneo actual crece solo a medida
+        // que se juegan mas jornadas: peso_actual = n / (n + K). Con pocos
+        // partidos el modelo sigue confiando fuerte en el Clausura pasado (su
+        // "identidad" real); con mas partidos, migra hacia el torneo actual sin
+        // tener que decidir el numero a mano cada semana.
+        const K_BAYESIANO = 8;
+        function calcularPesos(partidosJugados, k = K_BAYESIANO) {
+            const pesoActual = partidosJugados / (partidosJugados + k);
+            return { pesoHistorico: 1 - pesoActual, pesoActual };
+        }
+        const { pesoHistorico: PESO_HISTORICO, pesoActual: PESO_ACTUAL } = calcularPesos(PARTIDOS_JUGADOS_ACTUAL);
+
         const VENTAJA_LOCAL = 1.10;
         const FACTOR_VISITA = 0.92;
+
+        // Ajuste Dixon-Coles: el modelo de Poisson puro asume que los goles del
+        // local y de la visita son independientes, pero en partidos reales hay
+        // una correlacion leve en marcadores bajos (0-0, 1-0, 0-1, 1-1). RHO es
+        // un valor DE REFERENCIA de la literatura (Dixon & Coles, 1997), no esta
+        // calibrado especificamente con datos historicos de Liga MX partido a
+        // partido.
+        const RHO_DIXON_COLES = -0.11;
         const LINEAS_OU = [1.5, 2.5, 3.5, 4.5];
         const LINEAS_ASIATICAS = [1, 2, 3, 4];
 
@@ -953,12 +1078,29 @@
             if (lam <= 0) return k === 0 ? 1 : 0;
             return Math.exp(-lam) * Math.pow(lam, k) / factorial(k);
         }
-        function matrizMarcadores(lamLocal, lamVisita, maxGoles = 9) {
+        function tauDixonColes(x, y, lam, mu, rho) {
+            if (x === 0 && y === 0) return 1 - (lam * mu * rho);
+            if (x === 0 && y === 1) return 1 + (lam * rho);
+            if (x === 1 && y === 0) return 1 + (mu * rho);
+            if (x === 1 && y === 1) return 1 - rho;
+            return 1;
+        }
+        function matrizMarcadores(lamLocal, lamVisita, maxGoles = 9, rho = RHO_DIXON_COLES) {
             const m = [];
             for (let i = 0; i <= maxGoles; i++) {
                 const fila = [];
                 for (let j = 0; j <= maxGoles; j++) fila.push(poissonPmf(i, lamLocal) * poissonPmf(j, lamVisita));
                 m.push(fila);
+            }
+            if (rho) {
+                for (let i = 0; i <= 1; i++) for (let j = 0; j <= 1; j++) m[i][j] *= tauDixonColes(i, j, lamLocal, lamVisita, rho);
+                // El tau puede correr la suma total lejos de 1.0 cuando rho es un
+                // valor de referencia (no calibrado por maxima verosimilitud para
+                // esta liga) -- renormalizamos para que las probabilidades sigan
+                // sumando 100%.
+                let total = 0;
+                for (let i = 0; i <= maxGoles; i++) for (let j = 0; j <= maxGoles; j++) total += m[i][j];
+                for (let i = 0; i <= maxGoles; i++) for (let j = 0; j <= maxGoles; j++) m[i][j] /= total;
             }
             return m;
         }
@@ -1010,6 +1152,19 @@
                 pAnulada: pEmpate,
             };
         }
+        function calcularEV(probabilidad, cuotaDecimal) {
+            // Valor esperado por cada $1 apostado. EV > 0: el modelo ve valor en
+            // esa cuota. EV < 0: la cuota ya tiene esa probabilidad descontada (o
+            // de mas) y no conviene, aunque la probabilidad en si sea alta.
+            return probabilidad * cuotaDecimal - 1;
+        }
+        function evTagHtml(prob, cuota) {
+            if (!cuota || cuota <= 1) return '';
+            const ev = calcularEV(prob, cuota);
+            const signo = ev >= 0 ? '+' : '';
+            const clase = ev > 0 ? 'positivo' : 'negativo';
+            return `<span class="ev-tag ${clase}">cuota ${cuota.toFixed(2)} · EV ${signo}${(ev * 100).toFixed(1)}%</span>`;
+        }
         function topMarcadores(m, topN = 3) {
             const n = m.length;
             const todos = [];
@@ -1034,6 +1189,10 @@
         const { equipos, promedioLiga } = construirEquipos();
         const nombresEquipos = Object.keys(equipos);
 
+        document.getElementById('pesos-info').textContent =
+            `Pesos usados: ${(PESO_HISTORICO * 100).toFixed(1)}% Clausura + ${(PESO_ACTUAL * 100).toFixed(1)}% actual ` +
+            `(bayesiano, K=${K_BAYESIANO}, ${PARTIDOS_JUGADOS_ACTUAL} partidos)  ·  Dixon-Coles ρ=${RHO_DIXON_COLES}`;
+
         // Rango de xG/xGA pond de toda la liga, para escalar las barras 0-100%
         const maxXg = Math.max(...nombresEquipos.map(n => equipos[n].xgPond));
         const maxXga = Math.max(...nombresEquipos.map(n => equipos[n].xgaPond));
@@ -1056,12 +1215,14 @@
 
         function pct(x) { return (x * 100).toFixed(1) + '%'; }
 
-        function generarResumen({ local, visita, a, p1X, p12, pX2, pGanaLocal, pGanaVisita, pAnulada }) {
+        function generarResumen({ local, visita, a, p1X, p12, pX2, pGanaLocal, pGanaVisita, pAnulada,
+            cuotaLocal, cuotaEmpate, cuotaVisita, cuotaBttsSi, cuotaBttsNo }) {
             const L = (s, w) => String(s).padEnd(w, ' ');
+            const conEv = (prob, cuota) => cuota ? `   (cuota ${cuota.toFixed(2)}, EV ${calcularEV(prob, cuota) >= 0 ? '+' : ''}${(calcularEV(prob, cuota) * 100).toFixed(1)}%)` : '';
             const lineas = [];
 
             lineas.push(`PREDICTOR LIGA MX — ${local.nombre} vs ${visita.nombre}`);
-            lineas.push(`Apertura 2026/2027 · xG/xGA ponderado 70% Clausura + 30% actual`);
+            lineas.push(`Apertura 2026/2027 · Pesos: ${(PESO_HISTORICO * 100).toFixed(1)}% Clausura + ${(PESO_ACTUAL * 100).toFixed(1)}% actual (bayesiano K=${K_BAYESIANO}, ${PARTIDOS_JUGADOS_ACTUAL} partidos) · Dixon-Coles ρ=${RHO_DIXON_COLES}`);
             lineas.push('');
             lineas.push('xG / xGA PONDERADO (por partido)');
             lineas.push(`  ${L(local.nombre, 22)} xG ${local.xgPond.toFixed(2)}   xGA ${local.xgaPond.toFixed(2)}`);
@@ -1073,9 +1234,9 @@
             lineas.push(`  ${L('Combinado', 22)} ${(a.lamLocal + a.lamVisita).toFixed(2)}`);
             lineas.push('');
             lineas.push('1X2');
-            lineas.push(`  ${L('Gana ' + local.nombre, 22)} ${pct(a.pLocal)}`);
-            lineas.push(`  ${L('Empate', 22)} ${pct(a.pEmpate)}`);
-            lineas.push(`  ${L('Gana ' + visita.nombre, 22)} ${pct(a.pVisita)}`);
+            lineas.push(`  ${L('Gana ' + local.nombre, 22)} ${pct(a.pLocal)}${conEv(a.pLocal, cuotaLocal)}`);
+            lineas.push(`  ${L('Empate', 22)} ${pct(a.pEmpate)}${conEv(a.pEmpate, cuotaEmpate)}`);
+            lineas.push(`  ${L('Gana ' + visita.nombre, 22)} ${pct(a.pVisita)}${conEv(a.pVisita, cuotaVisita)}`);
             lineas.push('');
             lineas.push('DOBLE OPORTUNIDAD');
             lineas.push(`  ${L(local.nombre + ' o empate', 26)} ${pct(p1X)}`);
@@ -1088,8 +1249,8 @@
             lineas.push(`  ${L('(Empate, anulada)', 22)} ${pct(pAnulada)}`);
             lineas.push('');
             lineas.push('AMBOS ANOTAN');
-            lineas.push(`  ${L('Sí', 22)} ${pct(a.pSi)}`);
-            lineas.push(`  ${L('No', 22)} ${pct(a.pNo)}`);
+            lineas.push(`  ${L('Sí', 22)} ${pct(a.pSi)}${conEv(a.pSi, cuotaBttsSi)}`);
+            lineas.push(`  ${L('No', 22)} ${pct(a.pNo)}${conEv(a.pNo, cuotaBttsNo)}`);
             lineas.push('');
             lineas.push('OVER / UNDER');
             for (const linea of LINEAS_OU) {
@@ -1160,15 +1321,26 @@
             document.getElementById('sb-goles-visita').textContent = a.lamVisita.toFixed(2);
             document.getElementById('sb-combinado').textContent = (a.lamLocal + a.lamVisita).toFixed(2) + ' goles';
 
+            // --- Cuotas ingresadas (opcional, para EV) ---
+            const leerCuota = (id) => {
+                const v = parseFloat(document.getElementById(id).value);
+                return (!isNaN(v) && v > 1) ? v : null;
+            };
+            const cuotaLocal = leerCuota('cuota-local');
+            const cuotaEmpate = leerCuota('cuota-empate');
+            const cuotaVisita = leerCuota('cuota-visita');
+            const cuotaBttsSi = leerCuota('cuota-btts-si');
+            const cuotaBttsNo = leerCuota('cuota-btts-no');
+
             // --- 1X2 ---
             const filas1x2 = [
-                { label: `Gana ${local.nombre}`, valor: a.pLocal, color: 'var(--accent)' },
-                { label: 'Empate', valor: a.pEmpate, color: 'var(--text-muted)' },
-                { label: `Gana ${visita.nombre}`, valor: a.pVisita, color: 'var(--accent-2)' },
+                { label: `Gana ${local.nombre}`, valor: a.pLocal, color: 'var(--accent)', cuota: cuotaLocal },
+                { label: 'Empate', valor: a.pEmpate, color: 'var(--text-muted)', cuota: cuotaEmpate },
+                { label: `Gana ${visita.nombre}`, valor: a.pVisita, color: 'var(--accent-2)', cuota: cuotaVisita },
             ];
             document.getElementById('prob-1x2').innerHTML = filas1x2.map(f => `
     <div class="prob-row">
-      <div class="prob-label">${f.label}</div>
+      <div class="prob-label">${f.label}${evTagHtml(f.valor, f.cuota)}</div>
       <div class="prob-pct" style="color:${f.color}">${pct(f.valor)}</div>
       <div class="prob-track"><div class="prob-fill" style="width:${(f.valor * 100).toFixed(0)}%; background:${f.color}"></div></div>
     </div>
@@ -1204,8 +1376,8 @@
             document.getElementById('dnb-nota').innerHTML = `Si empatan, la apuesta se anula y se devuelve — probabilidad de empate: <b>${pct(pAnulada)}</b>`;
 
             // --- BTTS ---
-            document.getElementById('btts-si').textContent = pct(a.pSi);
-            document.getElementById('btts-no').textContent = pct(a.pNo);
+            document.getElementById('btts-si').innerHTML = `${pct(a.pSi)}${evTagHtml(a.pSi, cuotaBttsSi)}`;
+            document.getElementById('btts-no').innerHTML = `${pct(a.pNo)}${evTagHtml(a.pNo, cuotaBttsNo)}`;
 
             // --- Over/Under ---
             document.getElementById('ou-tabla').innerHTML = LINEAS_OU.map(linea => {
@@ -1255,6 +1427,7 @@
             // --- Resumen para copiar ---
             document.getElementById('resumen-texto').textContent = generarResumen({
                 local, visita, a, p1X, p12, pX2, pGanaLocal, pGanaVisita, pAnulada,
+                cuotaLocal, cuotaEmpate, cuotaVisita, cuotaBttsSi, cuotaBttsNo,
             });
 
             document.getElementById('resultados').classList.add('visible');
@@ -1263,6 +1436,9 @@
 
         selLocal.addEventListener('change', render);
         selVisita.addEventListener('change', render);
+        for (const id of ['cuota-local', 'cuota-empate', 'cuota-visita', 'cuota-btts-si', 'cuota-btts-no']) {
+            document.getElementById(id).addEventListener('input', render);
+        }
         document.getElementById('btn-swap').addEventListener('click', () => {
             const tmp = selLocal.value;
             selLocal.value = selVisita.value;
