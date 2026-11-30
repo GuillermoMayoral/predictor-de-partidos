@@ -147,9 +147,18 @@ PL_J13 = [
     ("2026-12-02", "14:15", "Brentford", "Arsenal"), ("2026-12-02", "14:15", "Newcastle United", "Manchester United"),
     ("2026-12-03", "14:00", "Tottenham Hotspur", "Fulham"),
 ]
-LL_J14 = [  # partidos pendientes de la J23 adelantados al 2 de dic (Espanyol-Getafe J14 ya se jugo: 0-0)
-    ("2026-12-02", "12:00", "Real Sociedad", "Real Madrid"),
-    ("2026-12-02", "14:30", "Barcelona", "Atletico Madrid"),
+LL_J14 = [  # 5to elemento opcional: etiqueta de jornada propia (si no, usa la de la liga)
+    ("2026-12-02", "12:00", "Real Sociedad", "Real Madrid", "Jornada 23 (pendiente)"),
+    ("2026-12-02", "14:30", "Barcelona", "Atletico Madrid", "Jornada 23 (pendiente)"),
+    ("2026-12-04", "14:00", "Deportivo Alaves", "Espanyol"),
+    ("2026-12-05", "07:00", "Racing Santander", "Deportivo A Coruna"),
+    ("2026-12-05", "09:15", "Rayo Vallecano", "Levante"),
+    ("2026-12-05", "11:30", "Villarreal", "Real Sociedad"),
+    ("2026-12-05", "14:00", "Barcelona", "Celta Vigo"),
+    ("2026-12-06", "07:00", "Osasuna", "Elche"),
+    ("2026-12-06", "09:15", "Athletic Club", "Real Madrid"),
+    ("2026-12-06", "11:30", "Getafe", "Valencia"),
+    ("2026-12-06", "14:00", "Atletico Madrid", "Real Betis"),
 ]
 MX_LIGUILLA = [  # semifinales del Apertura 2026
     ("2026-12-01", "18:00", "Monterrey", "Chivas"), ("2026-12-01", "18:00", "Toluca", "Cruz Azul"),
@@ -168,7 +177,7 @@ def _liga(clave, nombre, eyebrow, hist_et, act_et, hist, hist_pj, act, act_pj, a
         "histEtiqueta": hist_et, "actualEtiqueta": act_et,
         "hist": pack(hist, hist_pj), "actual": pack(act, act_pj),
         "avisoSinHist": aviso, "tema": tema, "nota": nota,
-        "partidos": [{"f": f, "h": h, "l": l, "v": v, "j": jornada} for f, h, l, v in (cruces or [])],
+        "partidos": [{"f": c[0], "h": c[1], "l": c[2], "v": c[3], "j": (c[4] if len(c) > 4 else jornada)} for c in (cruces or [])],
     }
 
 
@@ -185,7 +194,7 @@ def construir():
             LL_HIST, LL_HIST_PJ, LL_ACT, LL_ACT_PJ,
             "Se usó el promedio de la liga como sustituto (equipo ascendido).", "laliga",
             nota="Partidos jugados: 13-14 por equipo (inferidos al comparar goles de FotMob con la tabla oficial).",
-            cruces=LL_J14, jornada="Jornada 23 (pendiente)"),
+            cruces=LL_J14, jornada="Jornada 15"),
         "premier": _liga(
             "premier", "Premier League", "Premier League · 2026/2027", "Premier 2025/26", "Premier 2026/27",
             PL_HIST, PL_HIST_PJ, PL_ACT, PL_ACT_PJ,
