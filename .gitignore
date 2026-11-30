@@ -1,1 +1,15 @@
 codigoViejo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Notas privadas (opcional)
+*.xlsx

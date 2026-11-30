@@ -1,0 +1,1117 @@
+{
+  "mx": {
+    "clave": "mx",
+    "nombre": "Liga MX",
+    "eyebrow": "Liga MX · próximo torneo: Clausura 2027",
+    "histEtiqueta": "Apertura 2026",
+    "actualEtiqueta": "Clausura 2027",
+    "hist": {
+      "Toluca": {
+        "xg": 35.2,
+        "xga": 25.2,
+        "pj": 17
+      },
+      "Cruz Azul": {
+        "xg": 35.1,
+        "xga": 25.7,
+        "pj": 17
+      },
+      "CF America": {
+        "xg": 34.1,
+        "xga": 27.5,
+        "pj": 17
+      },
+      "Necaxa": {
+        "xg": 31.9,
+        "xga": 27.0,
+        "pj": 17
+      },
+      "Tijuana": {
+        "xg": 30.2,
+        "xga": 22.6,
+        "pj": 17
+      },
+      "Monterrey": {
+        "xg": 29.7,
+        "xga": 24.8,
+        "pj": 17
+      },
+      "Pachuca": {
+        "xg": 28.3,
+        "xga": 29.5,
+        "pj": 17
+      },
+      "Chivas": {
+        "xg": 26.9,
+        "xga": 21.4,
+        "pj": 17
+      },
+      "Leon": {
+        "xg": 26.3,
+        "xga": 25.6,
+        "pj": 17
+      },
+      "Atlas": {
+        "xg": 26.2,
+        "xga": 34.2,
+        "pj": 17
+      },
+      "Santos Laguna": {
+        "xg": 26.2,
+        "xga": 28.5,
+        "pj": 17
+      },
+      "Queretaro FC": {
+        "xg": 25.6,
+        "xga": 28.8,
+        "pj": 17
+      },
+      "Tigres": {
+        "xg": 25.3,
+        "xga": 27.0,
+        "pj": 17
+      },
+      "Atlante": {
+        "xg": 23.4,
+        "xga": 23.8,
+        "pj": 17
+      },
+      "Atletico de San Luis": {
+        "xg": 21.6,
+        "xga": 26.5,
+        "pj": 17
+      },
+      "Pumas": {
+        "xg": 21.2,
+        "xga": 25.6,
+        "pj": 17
+      },
+      "FC Juarez": {
+        "xg": 19.9,
+        "xga": 32.4,
+        "pj": 17
+      },
+      "Puebla": {
+        "xg": 16.2,
+        "xga": 27.1,
+        "pj": 17
+      }
+    },
+    "actual": {},
+    "avisoSinHist": "Se usó el promedio de la liga como sustituto.",
+    "tema": "mx",
+    "nota": "El Clausura 2027 aún no empieza: el modelo usa 100% el Apertura 2026. Al jugarse la jornada 1, agrega los totales en 'actual' (construir_datos.py).",
+    "partidos": []
+  },
+  "laliga": {
+    "clave": "laliga",
+    "nombre": "LaLiga",
+    "eyebrow": "LaLiga · 2026/2027",
+    "histEtiqueta": "LaLiga 2025/26",
+    "actualEtiqueta": "LaLiga 2026/27",
+    "hist": {
+      "Barcelona": {
+        "xg": 86.7,
+        "xga": 45.3,
+        "pj": 38
+      },
+      "Real Madrid": {
+        "xg": 77.9,
+        "xga": 41.2,
+        "pj": 38
+      },
+      "Villarreal": {
+        "xg": 59.0,
+        "xga": 46.2,
+        "pj": 38
+      },
+      "Atletico Madrid": {
+        "xg": 58.9,
+        "xga": 49.0,
+        "pj": 38
+      },
+      "Real Betis": {
+        "xg": 55.6,
+        "xga": 46.6,
+        "pj": 38
+      },
+      "Real Sociedad": {
+        "xg": 54.4,
+        "xga": 57.7,
+        "pj": 38
+      },
+      "Rayo Vallecano": {
+        "xg": 53.2,
+        "xga": 49.5,
+        "pj": 38
+      },
+      "Levante": {
+        "xg": 52.5,
+        "xga": 60.7,
+        "pj": 38
+      },
+      "Athletic Club": {
+        "xg": 50.7,
+        "xga": 42.2,
+        "pj": 38
+      },
+      "Celta Vigo": {
+        "xg": 49.5,
+        "xga": 49.7,
+        "pj": 38
+      },
+      "Valencia": {
+        "xg": 49.2,
+        "xga": 47.5,
+        "pj": 38
+      },
+      "Espanyol": {
+        "xg": 48.9,
+        "xga": 55.3,
+        "pj": 38
+      },
+      "Girona": {
+        "xg": 48.2,
+        "xga": 56.4,
+        "pj": 38
+      },
+      "Deportivo Alaves": {
+        "xg": 46.9,
+        "xga": 47.6,
+        "pj": 38
+      },
+      "Osasuna": {
+        "xg": 46.0,
+        "xga": 49.2,
+        "pj": 38
+      },
+      "Mallorca": {
+        "xg": 43.5,
+        "xga": 62.6,
+        "pj": 38
+      },
+      "Elche": {
+        "xg": 42.6,
+        "xga": 62.9,
+        "pj": 38
+      },
+      "Sevilla": {
+        "xg": 39.3,
+        "xga": 57.2,
+        "pj": 38
+      },
+      "Real Oviedo": {
+        "xg": 35.8,
+        "xga": 60.0,
+        "pj": 38
+      },
+      "Getafe": {
+        "xg": 30.6,
+        "xga": 42.3,
+        "pj": 38
+      }
+    },
+    "actual": {
+      "Barcelona": {
+        "xg": 45.8,
+        "xga": 14.9,
+        "pj": 14
+      },
+      "Real Madrid": {
+        "xg": 35.5,
+        "xga": 14.2,
+        "pj": 14
+      },
+      "Atletico Madrid": {
+        "xg": 25.8,
+        "xga": 14.9,
+        "pj": 14
+      },
+      "Villarreal": {
+        "xg": 25.5,
+        "xga": 17.0,
+        "pj": 14
+      },
+      "Athletic Club": {
+        "xg": 22.7,
+        "xga": 16.1,
+        "pj": 13
+      },
+      "Real Sociedad": {
+        "xg": 22.4,
+        "xga": 24.3,
+        "pj": 14
+      },
+      "Racing Santander": {
+        "xg": 22.2,
+        "xga": 32.2,
+        "pj": 14
+      },
+      "Real Betis": {
+        "xg": 21.4,
+        "xga": 24.1,
+        "pj": 14
+      },
+      "Osasuna": {
+        "xg": 18.8,
+        "xga": 19.9,
+        "pj": 14
+      },
+      "Deportivo Alaves": {
+        "xg": 18.7,
+        "xga": 19.1,
+        "pj": 14
+      },
+      "Levante": {
+        "xg": 17.1,
+        "xga": 26.2,
+        "pj": 14
+      },
+      "Rayo Vallecano": {
+        "xg": 17.1,
+        "xga": 20.0,
+        "pj": 13
+      },
+      "Sevilla": {
+        "xg": 17.0,
+        "xga": 17.9,
+        "pj": 14
+      },
+      "Celta Vigo": {
+        "xg": 16.1,
+        "xga": 18.1,
+        "pj": 14
+      },
+      "Deportivo A Coruna": {
+        "xg": 15.9,
+        "xga": 19.8,
+        "pj": 14
+      },
+      "Elche": {
+        "xg": 15.5,
+        "xga": 23.3,
+        "pj": 14
+      },
+      "Malaga": {
+        "xg": 14.0,
+        "xga": 25.5,
+        "pj": 14
+      },
+      "Valencia": {
+        "xg": 12.9,
+        "xga": 20.2,
+        "pj": 14
+      },
+      "Espanyol": {
+        "xg": 12.2,
+        "xga": 16.7,
+        "pj": 13
+      },
+      "Getafe": {
+        "xg": 8.9,
+        "xga": 21.3,
+        "pj": 13
+      }
+    },
+    "avisoSinHist": "Se usó el promedio de la liga como sustituto (equipo ascendido).",
+    "tema": "laliga",
+    "nota": "Partidos jugados: 13-14 por equipo (inferidos al comparar goles de FotMob con la tabla oficial).",
+    "partidos": [
+      {
+        "f": "2026-11-30",
+        "h": "14:00",
+        "l": "Espanyol",
+        "v": "Getafe",
+        "j": "Jornada 14"
+      }
+    ]
+  },
+  "premier": {
+    "clave": "premier",
+    "nombre": "Premier League",
+    "eyebrow": "Premier League · 2026/2027",
+    "histEtiqueta": "Premier 2025/26",
+    "actualEtiqueta": "Premier 2026/27",
+    "hist": {
+      "Manchester City": {
+        "xg": 71.6,
+        "xga": 44.9,
+        "pj": 38
+      },
+      "Chelsea": {
+        "xg": 66.2,
+        "xga": 52.0,
+        "pj": 38
+      },
+      "Manchester United": {
+        "xg": 65.6,
+        "xga": 48.6,
+        "pj": 38
+      },
+      "Arsenal": {
+        "xg": 65.2,
+        "xga": 28.1,
+        "pj": 38
+      },
+      "AFC Bournemouth": {
+        "xg": 61.8,
+        "xga": 56.9,
+        "pj": 38
+      },
+      "Liverpool": {
+        "xg": 61.3,
+        "xga": 47.6,
+        "pj": 38
+      },
+      "Brentford": {
+        "xg": 60.1,
+        "xga": 54.4,
+        "pj": 38
+      },
+      "Crystal Palace": {
+        "xg": 58.4,
+        "xga": 51.7,
+        "pj": 38
+      },
+      "Brighton & Hove Albion": {
+        "xg": 57.9,
+        "xga": 49.3,
+        "pj": 38
+      },
+      "Newcastle United": {
+        "xg": 57.3,
+        "xga": 50.8,
+        "pj": 38
+      },
+      "Leeds United": {
+        "xg": 54.4,
+        "xga": 55.6,
+        "pj": 38
+      },
+      "Fulham": {
+        "xg": 48.4,
+        "xga": 53.6,
+        "pj": 38
+      },
+      "Aston Villa": {
+        "xg": 48.3,
+        "xga": 54.0,
+        "pj": 38
+      },
+      "Everton": {
+        "xg": 46.5,
+        "xga": 56.4,
+        "pj": 38
+      },
+      "West Ham United": {
+        "xg": 46.5,
+        "xga": 59.7,
+        "pj": 38
+      },
+      "Nottingham Forest": {
+        "xg": 45.9,
+        "xga": 57.7,
+        "pj": 38
+      },
+      "Tottenham Hotspur": {
+        "xg": 40.0,
+        "xga": 52.4,
+        "pj": 38
+      },
+      "Sunderland": {
+        "xg": 38.8,
+        "xga": 54.3,
+        "pj": 38
+      },
+      "Wolverhampton Wanderers": {
+        "xg": 35.7,
+        "xga": 59.4,
+        "pj": 38
+      },
+      "Burnley": {
+        "xg": 32.5,
+        "xga": 74.9,
+        "pj": 38
+      }
+    },
+    "actual": {
+      "Brighton & Hove Albion": {
+        "xg": 23.3,
+        "xga": 16.4,
+        "pj": 12
+      },
+      "Manchester City": {
+        "xg": 23.0,
+        "xga": 15.4,
+        "pj": 12
+      },
+      "AFC Bournemouth": {
+        "xg": 22.7,
+        "xga": 14.8,
+        "pj": 12
+      },
+      "Liverpool": {
+        "xg": 21.7,
+        "xga": 14.5,
+        "pj": 12
+      },
+      "Manchester United": {
+        "xg": 20.6,
+        "xga": 24.6,
+        "pj": 12
+      },
+      "Brentford": {
+        "xg": 19.6,
+        "xga": 17.4,
+        "pj": 12
+      },
+      "Arsenal": {
+        "xg": 19.6,
+        "xga": 10.4,
+        "pj": 12
+      },
+      "Nottingham Forest": {
+        "xg": 19.1,
+        "xga": 15.1,
+        "pj": 12
+      },
+      "Leeds United": {
+        "xg": 18.8,
+        "xga": 13.8,
+        "pj": 12
+      },
+      "Aston Villa": {
+        "xg": 17.0,
+        "xga": 19.7,
+        "pj": 12
+      },
+      "Fulham": {
+        "xg": 16.8,
+        "xga": 17.6,
+        "pj": 12
+      },
+      "Crystal Palace": {
+        "xg": 16.6,
+        "xga": 25.2,
+        "pj": 12
+      },
+      "Sunderland": {
+        "xg": 16.6,
+        "xga": 18.8,
+        "pj": 12
+      },
+      "Tottenham Hotspur": {
+        "xg": 16.5,
+        "xga": 13.2,
+        "pj": 12
+      },
+      "Chelsea": {
+        "xg": 15.8,
+        "xga": 19.1,
+        "pj": 12
+      },
+      "Ipswich Town": {
+        "xg": 14.8,
+        "xga": 24.3,
+        "pj": 12
+      },
+      "Everton": {
+        "xg": 14.8,
+        "xga": 18.4,
+        "pj": 12
+      },
+      "Newcastle United": {
+        "xg": 14.2,
+        "xga": 19.9,
+        "pj": 12
+      },
+      "Hull City": {
+        "xg": 12.6,
+        "xga": 17.9,
+        "pj": 12
+      },
+      "Coventry City": {
+        "xg": 12.2,
+        "xga": 19.7,
+        "pj": 12
+      }
+    },
+    "avisoSinHist": "Se usó el promedio de la liga como sustituto (equipo ascendido).",
+    "tema": "premier",
+    "nota": "",
+    "partidos": [
+      {
+        "f": "2026-12-01",
+        "h": "14:00",
+        "l": "Coventry City",
+        "v": "Ipswich Town",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "13:30",
+        "l": "Chelsea",
+        "v": "Crystal Palace",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "13:30",
+        "l": "Hull City",
+        "v": "Nottingham Forest",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "13:30",
+        "l": "Liverpool",
+        "v": "Sunderland",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "13:30",
+        "l": "Manchester City",
+        "v": "Leeds United",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "14:15",
+        "l": "AFC Bournemouth",
+        "v": "Brighton & Hove Albion",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "14:15",
+        "l": "Aston Villa",
+        "v": "Everton",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "14:15",
+        "l": "Brentford",
+        "v": "Arsenal",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "14:15",
+        "l": "Newcastle United",
+        "v": "Manchester United",
+        "j": "Jornada 13"
+      },
+      {
+        "f": "2026-12-03",
+        "h": "14:00",
+        "l": "Tottenham Hotspur",
+        "v": "Fulham",
+        "j": "Jornada 13"
+      }
+    ]
+  },
+  "uefa": {
+    "clave": "uefa",
+    "nombre": "UEFA",
+    "eyebrow": "UEFA · Champions League 2026/2027",
+    "histEtiqueta": "Champions 2025/26",
+    "actualEtiqueta": "Champions 2026/27",
+    "hist": {
+      "Bayern München": {
+        "xg": 38.1,
+        "xga": 19.3,
+        "pj": 14
+      },
+      "Paris Saint-Germain": {
+        "xg": 33.4,
+        "xga": 22.6,
+        "pj": 17
+      },
+      "Real Madrid": {
+        "xg": 31.1,
+        "xga": 22.7,
+        "pj": 14
+      },
+      "Liverpool": {
+        "xg": 29.9,
+        "xga": 11.4,
+        "pj": 12
+      },
+      "Arsenal": {
+        "xg": 29.2,
+        "xga": 13.5,
+        "pj": 15
+      },
+      "Atlético Madrid": {
+        "xg": 28.3,
+        "xga": 27.9,
+        "pj": 16
+      },
+      "Newcastle United": {
+        "xg": 26.0,
+        "xga": 16.4,
+        "pj": 12
+      },
+      "Barcelona": {
+        "xg": 23.4,
+        "xga": 15.8,
+        "pj": 12
+      },
+      "Atalanta": {
+        "xg": 21.9,
+        "xga": 22.5,
+        "pj": 12
+      },
+      "Bodø/Glimt": {
+        "xg": 21.0,
+        "xga": 28.9,
+        "pj": 12
+      },
+      "Inter": {
+        "xg": 20.2,
+        "xga": 10.8,
+        "pj": 10
+      },
+      "Juventus": {
+        "xg": 19.6,
+        "xga": 16.7,
+        "pj": 10
+      },
+      "Galatasaray": {
+        "xg": 18.6,
+        "xga": 26.4,
+        "pj": 12
+      },
+      "Tottenham Hotspur": {
+        "xg": 18.4,
+        "xga": 13.3,
+        "pj": 10
+      },
+      "Borussia Dortmund": {
+        "xg": 17.0,
+        "xga": 14.2,
+        "pj": 10
+      },
+      "Manchester City": {
+        "xg": 16.9,
+        "xga": 13.6,
+        "pj": 10
+      },
+      "Monaco": {
+        "xg": 16.9,
+        "xga": 19.1,
+        "pj": 10
+      },
+      "Sporting CP": {
+        "xg": 16.6,
+        "xga": 13.9,
+        "pj": 12
+      },
+      "Chelsea": {
+        "xg": 16.5,
+        "xga": 11.2,
+        "pj": 10
+      },
+      "Bayer Leverkusen": {
+        "xg": 16.4,
+        "xga": 16.4,
+        "pj": 12
+      },
+      "Club Brugge": {
+        "xg": 16.3,
+        "xga": 21.7,
+        "pj": 10
+      },
+      "Benfica": {
+        "xg": 14.1,
+        "xga": 12.2,
+        "pj": 10
+      },
+      "PSV Eindhoven": {
+        "xg": 12.0,
+        "xga": 16.3,
+        "pj": 8
+      },
+      "FC København": {
+        "xg": 11.1,
+        "xga": 16.8,
+        "pj": 8
+      },
+      "Qarabağ FK": {
+        "xg": 10.9,
+        "xga": 27.6,
+        "pj": 10
+      },
+      "Napoli": {
+        "xg": 10.6,
+        "xga": 12.8,
+        "pj": 8
+      },
+      "Olympiacos": {
+        "xg": 10.5,
+        "xga": 15.1,
+        "pj": 10
+      },
+      "Union St.Gilloise": {
+        "xg": 10.5,
+        "xga": 18.7,
+        "pj": 8
+      },
+      "Villarreal": {
+        "xg": 9.8,
+        "xga": 12.5,
+        "pj": 8
+      },
+      "Athletic Club": {
+        "xg": 9.5,
+        "xga": 10.8,
+        "pj": 8
+      },
+      "Slavia Prague": {
+        "xg": 9.4,
+        "xga": 17.8,
+        "pj": 8
+      },
+      "Ajax": {
+        "xg": 9.3,
+        "xga": 12.8,
+        "pj": 8
+      },
+      "Marseille": {
+        "xg": 8.7,
+        "xga": 11.9,
+        "pj": 8
+      },
+      "Pafos FC": {
+        "xg": 7.1,
+        "xga": 16.8,
+        "pj": 8
+      },
+      "Eintracht Frankfurt": {
+        "xg": 6.3,
+        "xga": 18.0,
+        "pj": 8
+      },
+      "Kairat Almaty": {
+        "xg": 6.0,
+        "xga": 23.5,
+        "pj": 8
+      }
+    },
+    "actual": {
+      "Real Madrid": {
+        "xg": 15.5,
+        "xga": 7.3,
+        "pj": 5
+      },
+      "Paris Saint-Germain": {
+        "xg": 14.2,
+        "xga": 9.0,
+        "pj": 5
+      },
+      "Barcelona": {
+        "xg": 13.0,
+        "xga": 6.5,
+        "pj": 5
+      },
+      "Como": {
+        "xg": 12.4,
+        "xga": 4.5,
+        "pj": 5
+      },
+      "Arsenal": {
+        "xg": 11.8,
+        "xga": 6.1,
+        "pj": 5
+      },
+      "Club Brugge": {
+        "xg": 11.3,
+        "xga": 14.4,
+        "pj": 5
+      },
+      "Liverpool": {
+        "xg": 11.2,
+        "xga": 7.6,
+        "pj": 5
+      },
+      "Manchester City": {
+        "xg": 11.2,
+        "xga": 4.9,
+        "pj": 5
+      },
+      "Bayern München": {
+        "xg": 11.1,
+        "xga": 5.7,
+        "pj": 5
+      },
+      "Inter": {
+        "xg": 11.0,
+        "xga": 9.4,
+        "pj": 5
+      },
+      "Borussia Dortmund": {
+        "xg": 11.0,
+        "xga": 7.6,
+        "pj": 5
+      },
+      "Sporting CP": {
+        "xg": 10.7,
+        "xga": 6.5,
+        "pj": 5
+      },
+      "Aston Villa": {
+        "xg": 10.3,
+        "xga": 6.3,
+        "pj": 5
+      },
+      "Roma": {
+        "xg": 9.3,
+        "xga": 7.5,
+        "pj": 5
+      },
+      "Manchester United": {
+        "xg": 9.3,
+        "xga": 8.5,
+        "pj": 5
+      },
+      "VfB Stuttgart": {
+        "xg": 9.2,
+        "xga": 5.9,
+        "pj": 5
+      },
+      "LASK": {
+        "xg": 8.7,
+        "xga": 9.9,
+        "pj": 5
+      },
+      "Slavia Prague": {
+        "xg": 8.3,
+        "xga": 6.7,
+        "pj": 5
+      },
+      "PSV Eindhoven": {
+        "xg": 8.2,
+        "xga": 10.5,
+        "pj": 5
+      },
+      "Real Betis": {
+        "xg": 7.9,
+        "xga": 5.7,
+        "pj": 5
+      },
+      "Fenerbahçe": {
+        "xg": 7.9,
+        "xga": 7.5,
+        "pj": 5
+      },
+      "RB Leipzig": {
+        "xg": 7.3,
+        "xga": 10.8,
+        "pj": 5
+      },
+      "Lens": {
+        "xg": 7.3,
+        "xga": 11.9,
+        "pj": 5
+      },
+      "FC Porto": {
+        "xg": 6.8,
+        "xga": 8.4,
+        "pj": 5
+      },
+      "Sabah FK": {
+        "xg": 6.4,
+        "xga": 16.1,
+        "pj": 5
+      },
+      "Atlético Madrid": {
+        "xg": 6.2,
+        "xga": 6.6,
+        "pj": 5
+      },
+      "Villarreal": {
+        "xg": 6.1,
+        "xga": 10.2,
+        "pj": 5
+      },
+      "Bodø/Glimt": {
+        "xg": 6.0,
+        "xga": 5.9,
+        "pj": 5
+      },
+      "Lille": {
+        "xg": 5.7,
+        "xga": 6.5,
+        "pj": 5
+      },
+      "Napoli": {
+        "xg": 5.6,
+        "xga": 12.4,
+        "pj": 5
+      },
+      "AEK Athens": {
+        "xg": 5.6,
+        "xga": 10.0,
+        "pj": 5
+      },
+      "Viking": {
+        "xg": 5.1,
+        "xga": 11.7,
+        "pj": 5
+      },
+      "Shakhtar Donetsk": {
+        "xg": 4.8,
+        "xga": 6.1,
+        "pj": 5
+      },
+      "Galatasaray": {
+        "xg": 4.5,
+        "xga": 9.3,
+        "pj": 5
+      },
+      "Feyenoord": {
+        "xg": 3.7,
+        "xga": 7.6,
+        "pj": 5
+      },
+      "Slovan Bratislava": {
+        "xg": 2.7,
+        "xga": 15.9,
+        "pj": 5
+      }
+    },
+    "avisoSinHist": "Se usó el promedio de la competición como sustituto; su perfil depende solo de los 5 partidos actuales.",
+    "tema": "uefa",
+    "nota": "El xG de la Champions no se ajusta por fuerza de liga: no hay datos domésticos de todas las ligas para hacerlo sin inventar multiplicadores.",
+    "partidos": [
+      {
+        "f": "2026-12-08",
+        "h": "11:45",
+        "l": "Viking",
+        "v": "Feyenoord",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "11:45",
+        "l": "Villarreal",
+        "v": "Sabah FK",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "14:00",
+        "l": "AEK Athens",
+        "v": "Galatasaray",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "14:00",
+        "l": "Aston Villa",
+        "v": "Paris Saint-Germain",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "14:00",
+        "l": "Barcelona",
+        "v": "Manchester City",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "14:00",
+        "l": "Bayern München",
+        "v": "Slavia Prague",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "14:00",
+        "l": "Manchester United",
+        "v": "RB Leipzig",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "14:00",
+        "l": "Roma",
+        "v": "Sporting CP",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-08",
+        "h": "14:00",
+        "l": "Napoli",
+        "v": "Club Brugge",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "11:45",
+        "l": "Real Betis",
+        "v": "Como",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "11:45",
+        "l": "Slovan Bratislava",
+        "v": "Shakhtar Donetsk",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "14:00",
+        "l": "Arsenal",
+        "v": "Real Madrid",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "14:00",
+        "l": "Borussia Dortmund",
+        "v": "Inter",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "14:00",
+        "l": "LASK",
+        "v": "Fenerbahçe",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "14:00",
+        "l": "Lens",
+        "v": "Bodø/Glimt",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "14:00",
+        "l": "Liverpool",
+        "v": "FC Porto",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "14:00",
+        "l": "PSV Eindhoven",
+        "v": "Atlético Madrid",
+        "j": "Jornada 6"
+      },
+      {
+        "f": "2026-12-09",
+        "h": "14:00",
+        "l": "VfB Stuttgart",
+        "v": "Lille",
+        "j": "Jornada 6"
+      }
+    ]
+  }
+}
