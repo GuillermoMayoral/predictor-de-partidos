@@ -68,12 +68,12 @@ LL_ACT = {  # 2026/27
     "Deportivo Alaves": (18.7, 19.1), "Levante": (17.1, 26.2), "Rayo Vallecano": (17.1, 20.0),
     "Sevilla": (17.0, 17.9), "Celta Vigo": (16.1, 18.1), "Deportivo A Coruna": (15.9, 19.8),
     "Elche": (15.5, 23.3), "Malaga": (14.0, 25.5), "Valencia": (12.9, 20.2),
-    "Espanyol": (12.2, 16.7), "Getafe": (8.9, 21.3),
+    "Espanyol": (13.6, 17.1), "Getafe": (9.3, 22.7),  # incluye Espanyol-Getafe 0-0 (xG 1.39 vs 0.43)
 }
 # Partidos: tabla oficial (Jornada 14) va un partido atrasada vs FotMob; se
-# infirio comparando goles. 13 = Athletic, Rayo, Espanyol, Getafe; resto 14.
+# infirio comparando goles. 13 = Athletic y Rayo (partido pendiente); resto 14.
 LL_ACT_PJ = {n: 14 for n in LL_ACT}
-for _n in ("Athletic Club", "Rayo Vallecano", "Espanyol", "Getafe"):
+for _n in ("Athletic Club", "Rayo Vallecano"):
     LL_ACT_PJ[_n] = 13
 LL_HIST_PJ = {n: 38 for n in LL_HIST}
 
@@ -147,8 +147,13 @@ PL_J13 = [
     ("2026-12-02", "14:15", "Brentford", "Arsenal"), ("2026-12-02", "14:15", "Newcastle United", "Manchester United"),
     ("2026-12-03", "14:00", "Tottenham Hotspur", "Fulham"),
 ]
-LL_J14 = [
-    ("2026-11-30", "14:00", "Espanyol", "Getafe"),
+LL_J14 = [  # partidos pendientes de la J23 adelantados al 2 de dic (Espanyol-Getafe J14 ya se jugo: 0-0)
+    ("2026-12-02", "12:00", "Real Sociedad", "Real Madrid"),
+    ("2026-12-02", "14:30", "Barcelona", "Atletico Madrid"),
+]
+MX_LIGUILLA = [  # semifinales del Apertura 2026
+    ("2026-12-01", "18:00", "Monterrey", "Chivas"), ("2026-12-01", "18:00", "Toluca", "Cruz Azul"),
+    ("2026-12-04", "18:00", "Chivas", "Monterrey"), ("2026-12-04", "18:00", "Cruz Azul", "Toluca"),
 ]
 
 
@@ -172,7 +177,7 @@ def construir():
         "mx": _liga(
             "mx", "Liga MX", "Liga MX · próximo torneo: Clausura 2027", "Apertura 2026", "Clausura 2027",
             MX_HIST, MX_HIST_PJ, {}, {},
-            "Se usó el promedio de la liga como sustituto.", "mx",
+            "Se usó el promedio de la liga como sustituto.", "mx", cruces=MX_LIGUILLA, jornada="Semifinal",
             nota="El Clausura 2027 aún no empieza: el modelo usa 100% el Apertura 2026. "
                  "Al jugarse la jornada 1, agrega los totales en 'actual' (construir_datos.py)."),
         "laliga": _liga(
@@ -180,7 +185,7 @@ def construir():
             LL_HIST, LL_HIST_PJ, LL_ACT, LL_ACT_PJ,
             "Se usó el promedio de la liga como sustituto (equipo ascendido).", "laliga",
             nota="Partidos jugados: 13-14 por equipo (inferidos al comparar goles de FotMob con la tabla oficial).",
-            cruces=LL_J14, jornada="Jornada 14"),
+            cruces=LL_J14, jornada="Jornada 23 (pendiente)"),
         "premier": _liga(
             "premier", "Premier League", "Premier League · 2026/2027", "Premier 2025/26", "Premier 2026/27",
             PL_HIST, PL_HIST_PJ, PL_ACT, PL_ACT_PJ,

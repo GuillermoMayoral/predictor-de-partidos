@@ -101,7 +101,36 @@
     "avisoSinHist": "Se usó el promedio de la liga como sustituto.",
     "tema": "mx",
     "nota": "El Clausura 2027 aún no empieza: el modelo usa 100% el Apertura 2026. Al jugarse la jornada 1, agrega los totales en 'actual' (construir_datos.py).",
-    "partidos": []
+    "partidos": [
+      {
+        "f": "2026-12-01",
+        "h": "18:00",
+        "l": "Monterrey",
+        "v": "Chivas",
+        "j": "Semifinal"
+      },
+      {
+        "f": "2026-12-01",
+        "h": "18:00",
+        "l": "Toluca",
+        "v": "Cruz Azul",
+        "j": "Semifinal"
+      },
+      {
+        "f": "2026-12-04",
+        "h": "18:00",
+        "l": "Chivas",
+        "v": "Monterrey",
+        "j": "Semifinal"
+      },
+      {
+        "f": "2026-12-04",
+        "h": "18:00",
+        "l": "Cruz Azul",
+        "v": "Toluca",
+        "j": "Semifinal"
+      }
+    ]
   },
   "laliga": {
     "clave": "laliga",
@@ -303,14 +332,14 @@
         "pj": 14
       },
       "Espanyol": {
-        "xg": 12.2,
-        "xga": 16.7,
-        "pj": 13
+        "xg": 13.6,
+        "xga": 17.1,
+        "pj": 14
       },
       "Getafe": {
-        "xg": 8.9,
-        "xga": 21.3,
-        "pj": 13
+        "xg": 9.3,
+        "xga": 22.7,
+        "pj": 14
       }
     },
     "avisoSinHist": "Se usó el promedio de la liga como sustituto (equipo ascendido).",
@@ -318,11 +347,18 @@
     "nota": "Partidos jugados: 13-14 por equipo (inferidos al comparar goles de FotMob con la tabla oficial).",
     "partidos": [
       {
-        "f": "2026-11-30",
-        "h": "14:00",
-        "l": "Espanyol",
-        "v": "Getafe",
-        "j": "Jornada 14"
+        "f": "2026-12-02",
+        "h": "12:00",
+        "l": "Real Sociedad",
+        "v": "Real Madrid",
+        "j": "Jornada 23 (pendiente)"
+      },
+      {
+        "f": "2026-12-02",
+        "h": "14:30",
+        "l": "Barcelona",
+        "v": "Atletico Madrid",
+        "j": "Jornada 23 (pendiente)"
       }
     ]
   },
